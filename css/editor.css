@@ -3,6 +3,21 @@ body.is-edit-mode .chapter-card {
   border-color: rgba(229, 180, 116, 0.38);
 }
 
+.editor-inline-add:not([hidden]) {
+  animation: inlineAddPop 360ms var(--ease-spring) backwards;
+}
+
+@keyframes inlineAddPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .chapter-edit-hint {
   position: absolute;
   top: 0.95rem;
@@ -15,14 +30,32 @@ body.is-edit-mode .chapter-card {
   color: var(--accent);
   font-size: var(--text-sm);
   font-weight: 500;
+  animation: editBadgeIn 340ms var(--ease-spring) backwards;
+  transition: transform var(--duration-fast) var(--ease-spring), background-color var(--duration-fast) var(--ease-out);
 }
 
-/* Barra inferior flutuante do módulo de edição */
+.chapter-card:active .chapter-edit-hint {
+  transform: scale(0.94);
+  background-color: rgba(229, 180, 116, 0.18);
+}
+
+@keyframes editBadgeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Barra inferior flutuante do módulo de edição (subida em mola) */
 .editor-dock {
   position: fixed;
   left: 50%;
   bottom: calc(0.85rem + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
   z-index: 1100;
   width: calc(100% - 1.5rem);
   max-width: 500px;
@@ -36,9 +69,22 @@ body.is-edit-mode .chapter-card {
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(229, 180, 116, 0.34);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  animation: dockRise 480ms var(--ease-spring) 80ms backwards;
+}
+
+@keyframes dockRise {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 34px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
 }
 
 .editor-dock-btn {
+  position: relative;
   min-height: 44px;
   border-radius: 999px;
   font-size: var(--text-sm);
@@ -47,11 +93,14 @@ body.is-edit-mode .chapter-card {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), transform 160ms var(--ease-spring);
 }
 
-.editor-dock-btn.is-active,
 .editor-dock-btn:active {
+  transform: scale(0.95);
+}
+
+.editor-dock-btn.is-active {
   background-color: var(--accent-soft);
   color: var(--accent);
 }
@@ -62,7 +111,11 @@ body.is-edit-mode .chapter-card {
   font-weight: 600;
 }
 
-/* Gaveta principal do editor */
+.editor-dock-btn.is-accent:active {
+  transform: scale(0.96);
+}
+
+/* Gaveta principal do editor com abertura e fecho suaves (sem corte brusco) */
 .editor-modal {
   position: fixed;
   inset: 0;
@@ -70,6 +123,17 @@ body.is-edit-mode .chapter-card {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 260ms var(--ease-out), visibility 0s 260ms;
+}
+
+.editor-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 260ms var(--ease-out), visibility 0s 0s;
 }
 
 .editor-backdrop {
@@ -91,7 +155,12 @@ body.is-edit-mode .chapter-card {
   background-color: var(--surface);
   border-top: 1px solid var(--border);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  animation: sheetUp 220ms var(--ease-out);
+  transform: translateY(44px);
+  transition: transform 320ms var(--ease-out);
+}
+
+.editor-modal.is-open .editor-sheet {
+  transform: translateY(0);
 }
 
 .editor-sheet-header {
@@ -117,7 +186,22 @@ body.is-edit-mode .chapter-card {
   gap: 1rem;
 }
 
-/* Lista de painéis dentro do editor */
+.editor-view-enter {
+  animation: editorViewIn 240ms var(--ease-out);
+}
+
+@keyframes editorViewIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Lista de painéis dentro do editor + animações de reordenação */
 .editor-panel-list {
   display: flex;
   flex-direction: column;
@@ -133,6 +217,107 @@ body.is-edit-mode .chapter-card {
   border-radius: var(--radius-md);
   background-color: var(--bg);
   border: 1px solid var(--border);
+  transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+.editor-panel-item.is-entering {
+  animation: panelItemEnter 300ms var(--ease-spring) backwards;
+  animation-delay: calc(var(--item-index, 0) * 32ms);
+}
+
+@keyframes panelItemEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.editor-panel-item.is-moved-up {
+  animation: panelMoveUp 460ms var(--ease-spring);
+}
+
+.editor-panel-item.is-moved-down {
+  animation: panelMoveDown 460ms var(--ease-spring);
+}
+
+.editor-panel-item.is-nudged-down {
+  animation: panelNudgeDown 340ms var(--ease-out);
+}
+
+.editor-panel-item.is-nudged-up {
+  animation: panelNudgeUp 340ms var(--ease-out);
+}
+
+.editor-panel-item.is-newly-added {
+  animation: panelAddedPop 520ms var(--ease-spring);
+}
+
+@keyframes panelMoveUp {
+  0% {
+    transform: translateY(28px) scale(1.015);
+    border-color: rgba(229, 180, 116, 0.72);
+    background-color: rgba(229, 180, 116, 0.12);
+  }
+  65% {
+    border-color: rgba(229, 180, 116, 0.52);
+    background-color: rgba(229, 180, 116, 0.08);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    border-color: var(--border);
+    background-color: var(--bg);
+  }
+}
+
+@keyframes panelMoveDown {
+  0% {
+    transform: translateY(-28px) scale(1.015);
+    border-color: rgba(229, 180, 116, 0.72);
+    background-color: rgba(229, 180, 116, 0.12);
+  }
+  65% {
+    border-color: rgba(229, 180, 116, 0.52);
+    background-color: rgba(229, 180, 116, 0.08);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    border-color: var(--border);
+    background-color: var(--bg);
+  }
+}
+
+@keyframes panelNudgeDown {
+  0% { transform: translateY(-18px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes panelNudgeUp {
+  0% { transform: translateY(18px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes panelAddedPop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+    border-color: rgba(229, 180, 116, 0.75);
+    background-color: rgba(229, 180, 116, 0.14);
+  }
+  70% {
+    opacity: 1;
+    border-color: rgba(229, 180, 116, 0.5);
+    background-color: rgba(229, 180, 116, 0.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    border-color: var(--border);
+    background-color: var(--bg);
+  }
 }
 
 .editor-panel-info {
@@ -175,12 +360,18 @@ body.is-edit-mode .chapter-card {
   display: grid;
   place-items: center;
   font-size: var(--text-sm);
-  transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), transform 150ms var(--ease-spring), opacity var(--duration-fast) var(--ease-out);
 }
 
-.editor-icon-btn:active {
+.editor-icon-btn:active:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
+  transform: scale(0.92);
+}
+
+.editor-icon-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
 }
 
 /* Campos de formulário do editor */
@@ -235,6 +426,22 @@ body.is-edit-mode .chapter-card {
   border: 1px solid var(--border);
   background-size: cover;
   background-position: center;
+  transition: border-color 240ms var(--ease-out);
+}
+
+.editor-photo-preview.is-updated {
+  animation: previewFlash 420ms var(--ease-out);
+}
+
+@keyframes previewFlash {
+  0% {
+    transform: scale(0.985);
+    border-color: rgba(229, 180, 116, 0.75);
+  }
+  100% {
+    transform: scale(1);
+    border-color: var(--border);
+  }
 }
 
 .editor-file-row {
@@ -254,7 +461,9 @@ body.is-edit-mode .chapter-card {
   flex: 1;
 }
 
+/* Sub-separadores de texto com indicador deslizante */
 .editor-subtabs {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding: 4px;
@@ -263,17 +472,39 @@ body.is-edit-mode .chapter-card {
   border: 1px solid var(--border);
 }
 
+.editor-subtabs-indicator {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 4);
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  border: 1px solid rgba(229, 180, 116, 0.25);
+  transform: translateX(calc(var(--subtab-index, 0) * 100%));
+  transition: transform 300ms var(--ease-spring);
+  pointer-events: none;
+}
+
 .editor-subtab {
+  position: relative;
+  z-index: 1;
   min-height: 36px;
   border-radius: 999px;
   font-size: var(--text-sm);
   color: var(--text-muted);
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-fast) var(--ease-out);
 }
 
 .editor-subtab.is-active {
-  background-color: var(--accent-soft);
   color: var(--accent);
+}
+
+.editor-texts-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: editorViewIn 220ms var(--ease-out);
 }
 
 .editor-note {
@@ -282,11 +513,11 @@ body.is-edit-mode .chapter-card {
   line-height: 1.5;
 }
 
+/* Toast flutuante com entrada em mola e saída suave */
 .editor-toast {
   position: fixed;
   top: calc(4.2rem + env(safe-area-inset-top));
   left: 50%;
-  transform: translateX(-50%);
   z-index: 1800;
   padding: 0.65rem 1.15rem;
   border-radius: 999px;
@@ -295,4 +526,16 @@ body.is-edit-mode .chapter-card {
   color: var(--accent);
   font-size: var(--text-sm);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(-50%, -14px, 0) scale(0.95);
+  transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-spring), visibility 0s 220ms;
+}
+
+.editor-toast.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(-50%, 0, 0) scale(1);
+  transition: opacity 220ms var(--ease-out), transform 280ms var(--ease-spring), visibility 0s 0s;
 }
