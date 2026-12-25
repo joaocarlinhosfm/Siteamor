@@ -1,4 +1,11 @@
-import { getData, updateData, resetDraft, serializeDataJs } from './store.js';
+import {
+  getData,
+  updateData,
+  resetDraft,
+  serializeDataJs,
+  isDraftStorageOverflow
+} from './store.js';
+import { escapeHtml as escapeAttr, safeCssUrl } from './utils.js';
 
 const GRADIENT_PRESETS = [
   { label: 'Pôr do sol quente', value: 'linear-gradient(140deg, #3A2520 0%, #171B2A 100%)' },
@@ -8,20 +15,14 @@ const GRADIENT_PRESETS = [
   { label: 'Âmbar escuro', value: 'linear-gradient(140deg, #2E261C 0%, #111520 100%)' }
 ];
 
+const HERO_FALLBACK_BG = 'radial-gradient(circle at 50% 35%, #1A2236 0%, #07090E 78%)';
+
 const TEXT_TABS = [
   { id: 'hero', label: 'Capa' },
   { id: 'interlude', label: 'Scroll' },
   { id: 'reasons', label: 'Estrelas' },
   { id: 'letter', label: 'Carta' }
 ];
-
-function escapeAttr(str = '') {
-  return String(str)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-}
 
 function compressImageFile(file, maxDimension = 1200, quality = 0.82) {
   return new Promise((resolve, reject) => {
@@ -100,7 +101,7 @@ export function initEditor({ timeline }) {
   const closeBtn = root.querySelector('#editor-close-btn');
   const toastEl = root.querySelector('#editor-toast');
 
-  function showToast(message) {
+  function showToast(message, durationMs = 2400) {
     toastEl.textContent = message;
     toastEl.classList.remove('is-visible');
     void toastEl.offsetWidth;
@@ -108,7 +109,17 @@ export function initEditor({ timeline }) {
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => {
       toastEl.classList.remove('is-visible');
-    }, 2400);
+    }, durationMs);
+  }
+
+  function saveAndNotify(updater, successMessage = '') {
+    const persisted = updateData(updater);
+    if (!persisted) {
+      showToast('Limite do navegador atingido: descarrega o data.js antes de fechar a página.', 4500);
+    } else if (successMessage) {
+      showToast(successMessage);
+    }
+    return persisted;
   }
 
   function animateSheetBody() {
@@ -232,7 +243,7 @@ export function initEditor({ timeline }) {
         const movedIdTarget = currentList[idx].id;
         const nudgedIdTarget = currentList[idx - 1].id;
 
-        updateData((d) => {
+        saveAndNotify((d) => {
           const [item] = d.chapters.splice(idx, 1);
           d.chapters.splice(idx - 1, 0, item);
         });
@@ -248,7 +259,7 @@ export function initEditor({ timeline }) {
         const movedIdTarget = currentList[idx].id;
         const nudgedIdTarget = currentList[idx + 1].id;
 
-        updateData((d) => {
+        saveAndNotify((d) => {
           const [item] = d.chapters.splice(idx, 1);
           d.chapters.splice(idx + 1, 0, item);
         });
@@ -280,8 +291,8 @@ export function initEditor({ timeline }) {
     sheetTitle.textContent = isNew ? 'Novo painel' : 'Editar painel';
 
     const previewBg = draft.photoUrl
-      ? `background-image: url('${draft.photoUrl}'); background-position: ${draft.photoPosition};`
-      : `background-image: ${draft.gradient};`;
+      ? `background-image: ${escapeAttr(safeCssUrl(draft.photoUrl))}; background-position: ${escapeAttr(draft.photoPosition)};`
+      : `background-image: ${escapeAttr(draft.gradient)};`;
 
     sheetBody.innerHTML = `
       <div class="editor-photo-preview" id="pf-preview" style="${previewBg}"></div>
@@ -371,7 +382,7 @@ export function initEditor({ timeline }) {
 
     function updatePreview(flash = false) {
       if (currentPhoto) {
-        previewEl.style.backgroundImage = `url('${currentPhoto}')`;
+        previewEl.style.backgroundImage = safeCssUrl(currentPhoto);
         previewEl.style.backgroundPosition = posSelect.value;
       } else {
         previewEl.style.backgroundImage = gradSelect.value;
@@ -427,16 +438,18 @@ export function initEditor({ timeline }) {
         gradient: gradSelect.value
       };
 
-      updateData((d) => {
-        if (isNew) {
-          d.chapters.push(updatedPanel);
-        } else {
-          const idx = d.chapters.findIndex((c) => c.id === draft.id);
-          if (idx >= 0) d.chapters[idx] = updatedPanel;
-        }
-      });
+      saveAndNotify(
+        (d) => {
+          if (isNew) {
+            d.chapters.push(updatedPanel);
+          } else {
+            const idx = d.chapters.findIndex((c) => c.id === draft.id);
+            if (idx >= 0) d.chapters[idx] = updatedPanel;
+          }
+        },
+        isNew ? 'Novo painel adicionado' : 'Painel atualizado'
+      );
 
-      showToast(isNew ? 'Novo painel adicionado' : 'Painel atualizado');
       openSheet('panels', isNew ? { addedId: updatedPanel.id } : {});
     });
 
@@ -453,10 +466,9 @@ export function initEditor({ timeline }) {
     if (deleteBtn) {
       deleteBtn.addEventListener('click', () => {
         if (!window.confirm('Tens a certeza que queres apagar este painel?')) return;
-        updateData((d) => {
+        saveAndNotify((d) => {
           d.chapters = d.chapters.filter((c) => c.id !== draft.id);
-        });
-        showToast('Painel removido');
+        }, 'Painel removido');
         openSheet('panels');
       });
     }
@@ -487,7 +499,34 @@ export function initEditor({ timeline }) {
       const data = getData();
 
       if (activeTextTab === 'hero') {
+        const heroPos = data.hero.photoPosition || 'center';
+        const heroPreviewBg = data.hero.photoUrl
+          ? `background-image: ${escapeAttr(safeCssUrl(data.hero.photoUrl))}; background-position: ${escapeAttr(heroPos)};`
+          : `background-image: ${escapeAttr(HERO_FALLBACK_BG)};`;
+
         paneEl.innerHTML = `
+          <div class="editor-photo-preview" id="tx-hero-preview" style="${heroPreviewBg}"></div>
+          <div class="editor-file-row">
+            <label class="btn-ghost" style="flex:1;">
+              Foto de capa (galeria)
+              <input id="tx-hero-file" type="file" accept="image/*" hidden>
+            </label>
+            <button class="btn-ghost" id="tx-hero-clear" type="button">Só estrelas</button>
+          </div>
+          <div class="editor-row">
+            <div class="editor-field">
+              <label class="editor-label" for="tx-hero-photo">Caminho da foto de capa</label>
+              <input class="editor-input" id="tx-hero-photo" type="text" placeholder="assets/photos/capa.webp" value="${escapeAttr(data.hero.photoUrl.startsWith('data:') ? '' : data.hero.photoUrl)}">
+            </div>
+            <div class="editor-field">
+              <label class="editor-label" for="tx-hero-position">Enquadramento</label>
+              <select class="editor-select" id="tx-hero-position">
+                <option value="top" ${heroPos === 'top' ? 'selected' : ''}>Topo</option>
+                <option value="center" ${heroPos === 'center' ? 'selected' : ''}>Centro</option>
+                <option value="bottom" ${heroPos === 'bottom' ? 'selected' : ''}>Base</option>
+              </select>
+            </div>
+          </div>
           <div class="editor-field">
             <label class="editor-label" for="tx-hero-title">Título principal</label>
             <input class="editor-input" id="tx-hero-title" type="text" value="${escapeAttr(data.hero.title)}">
@@ -500,23 +539,28 @@ export function initEditor({ timeline }) {
             <label class="editor-label" for="tx-hero-cta">Texto do botão</label>
             <input class="editor-input" id="tx-hero-cta" type="text" value="${escapeAttr(data.hero.cta)}">
           </div>
-          <div class="editor-file-row">
-            <label class="btn-ghost" style="flex:1;">
-              Foto de capa (galeria)
-              <input id="tx-hero-file" type="file" accept="image/*" hidden>
-            </label>
-            <button class="btn-ghost" id="tx-hero-clear" type="button">Só estrelas</button>
-          </div>
-          <div class="editor-field">
-            <label class="editor-label" for="tx-hero-photo">Ou caminho da foto de capa</label>
-            <input class="editor-input" id="tx-hero-photo" type="text" placeholder="assets/photos/capa.webp" value="${escapeAttr(data.hero.photoUrl.startsWith('data:') ? '' : data.hero.photoUrl)}">
-          </div>
           <button class="btn-primary" id="tx-save-hero" type="button">Guardar capa</button>
         `;
 
         let heroPhoto = data.hero.photoUrl;
+        const heroPreviewEl = paneEl.querySelector('#tx-hero-preview');
         const fileInput = paneEl.querySelector('#tx-hero-file');
         const photoInput = paneEl.querySelector('#tx-hero-photo');
+        const posSelect = paneEl.querySelector('#tx-hero-position');
+
+        function updateHeroPreview(flash = false) {
+          if (heroPhoto) {
+            heroPreviewEl.style.backgroundImage = safeCssUrl(heroPhoto);
+            heroPreviewEl.style.backgroundPosition = posSelect.value;
+          } else {
+            heroPreviewEl.style.backgroundImage = HERO_FALLBACK_BG;
+          }
+          if (flash) {
+            heroPreviewEl.classList.remove('is-updated');
+            void heroPreviewEl.offsetWidth;
+            heroPreviewEl.classList.add('is-updated');
+          }
+        }
 
         fileInput.addEventListener('change', async () => {
           const file = fileInput.files && fileInput.files[0];
@@ -524,27 +568,36 @@ export function initEditor({ timeline }) {
           try {
             heroPhoto = await compressImageFile(file, 1400, 0.82);
             photoInput.value = '';
+            updateHeroPreview(true);
             showToast('Foto de capa carregada');
           } catch {
             showToast('Erro ao carregar foto');
           }
         });
 
+        photoInput.addEventListener('input', () => {
+          heroPhoto = photoInput.value.trim();
+          updateHeroPreview(false);
+        });
+
+        posSelect.addEventListener('change', () => updateHeroPreview(true));
+
         paneEl.querySelector('#tx-hero-clear').addEventListener('click', () => {
           heroPhoto = '';
           photoInput.value = '';
+          updateHeroPreview(true);
           showToast('Capa definida só com estrelas');
         });
 
         paneEl.querySelector('#tx-save-hero').addEventListener('click', () => {
           const manualPath = photoInput.value.trim();
-          updateData((d) => {
+          saveAndNotify((d) => {
             d.hero.title = paneEl.querySelector('#tx-hero-title').value.trim() || 'João & Amanda';
             d.hero.subtitle = paneEl.querySelector('#tx-hero-sub').value.trim();
             d.hero.cta = paneEl.querySelector('#tx-hero-cta').value.trim() || 'Entrar na nossa história';
             d.hero.photoUrl = manualPath || heroPhoto;
-          });
-          showToast('Capa atualizada');
+            d.hero.photoPosition = posSelect.value;
+          }, 'Capa atualizada');
         });
       } else if (activeTextTab === 'interlude') {
         paneEl.innerHTML = `
@@ -556,10 +609,9 @@ export function initEditor({ timeline }) {
         `;
 
         paneEl.querySelector('#tx-save-interlude').addEventListener('click', () => {
-          updateData((d) => {
+          saveAndNotify((d) => {
             d.interlude = paneEl.querySelector('#tx-interlude').value.trim();
-          });
-          showToast('Texto do scroll atualizado');
+          }, 'Texto do scroll atualizado');
         });
       } else if (activeTextTab === 'reasons') {
         paneEl.innerHTML = `
@@ -586,12 +638,11 @@ export function initEditor({ timeline }) {
             .filter(Boolean)
             .slice(0, 12);
 
-          updateData((d) => {
+          saveAndNotify((d) => {
             if (lines.length > 0) d.reasons = lines;
             d.constellationSecret.title = paneEl.querySelector('#tx-secret-title').value.trim();
             d.constellationSecret.body = paneEl.querySelector('#tx-secret-body').value.trim();
-          });
-          showToast('Constelação atualizada');
+          }, 'Constelação atualizada');
         });
       } else {
         paneEl.innerHTML = `
@@ -617,12 +668,11 @@ export function initEditor({ timeline }) {
             .map((p) => p.trim())
             .filter(Boolean);
 
-          updateData((d) => {
+          saveAndNotify((d) => {
             d.letter.greeting = paneEl.querySelector('#tx-letter-greeting').value.trim();
             if (paragraphs.length > 0) d.letter.paragraphs = paragraphs;
             d.letter.signature = paneEl.querySelector('#tx-letter-sig').value.trim();
-          });
-          showToast('Carta atualizada');
+          }, 'Carta atualizada');
         });
       }
 
@@ -718,7 +768,7 @@ export function initEditor({ timeline }) {
         return;
       }
 
-      updateData((d) => {
+      saveAndNotify((d) => {
         d.access.normalCode = normalCode;
         d.access.editCode = editCode;
         d.audio.src = sheetBody.querySelector('#st-audio-src').value.trim() || 'assets/audio/musica.mp3';
@@ -728,20 +778,24 @@ export function initEditor({ timeline }) {
         d.vault.code = sheetBody.querySelector('#st-vault-code').value.replace(/\D/g, '').slice(0, 4) || '3110';
         d.vault.rewardTitle = sheetBody.querySelector('#st-vault-title').value.trim();
         d.vault.rewardBody = sheetBody.querySelector('#st-vault-body').value.trim();
-      });
-
-      showToast('Definições guardadas');
+      }, 'Definições guardadas');
     });
   }
 
   // 5. Exportar js/data.js pronto para substituir no GitHub
   function renderExportSheet() {
     sheetTitle.textContent = 'Publicar alterações';
+    const overflowNotice = isDraftStorageOverflow()
+      ? `<p class="editor-note" style="color: var(--danger);">
+           O rascunho atual ultrapassou o limite de armazenamento local do navegador (devido ao tamanho das fotos). Descarrega já o <strong>data.js</strong> antes de fechar ou recarregar a página.
+         </p>`
+      : '';
 
     sheetBody.innerHTML = `
+      ${overflowNotice}
       <p class="editor-note">
         As alterações ficam guardadas automaticamente neste telemóvel como rascunho.
-        Para que a Amanda veja tudo no GitHub Pages, descarrega o ficheiro <strong>data.js</strong> e substitui <code>js/data.js</code> no teu repositório.
+        Para que a Amanda veja tudo publicado, descarrega o ficheiro <strong>data.js</strong> e substitui <code>js/data.js</code> no teu repositório GitHub.
       </p>
 
       <button class="btn-primary" id="ex-download" type="button">Descarregar js/data.js</button>

@@ -1,6 +1,6 @@
 import { getData } from './store.js';
 
-export function initGate({ onUnlock }) {
+export function initGate({ onBeforeUnlock, onUnlock }) {
   const gateEl = document.getElementById('gate');
   const innerEl = document.getElementById('gate-inner');
   const actionsEl = document.getElementById('gate-actions');
@@ -56,7 +56,7 @@ export function initGate({ onUnlock }) {
   }
 
   function spawnYesParticles() {
-    burstEl.innerHTML = '';
+    const dots = [];
     for (let i = 0; i < 12; i += 1) {
       const dot = document.createElement('span');
       dot.className = 'gate-burst-dot';
@@ -64,8 +64,9 @@ export function initGate({ onUnlock }) {
       const dist = 46 + Math.random() * 44;
       dot.style.setProperty('--bx', `${Math.cos(angle) * dist}px`);
       dot.style.setProperty('--by', `${Math.sin(angle) * dist}px`);
-      burstEl.appendChild(dot);
+      dots.push(dot);
     }
+    burstEl.replaceChildren(...dots);
   }
 
   noBtn.addEventListener('click', dodgeNoButton);
@@ -88,6 +89,11 @@ export function initGate({ onUnlock }) {
     isTransitioning = true;
     spawnYesParticles();
 
+    // Inicia o áudio de imediato dentro do gesto de toque (compatibilidade iOS Safari)
+    if (typeof onBeforeUnlock === 'function') {
+      onBeforeUnlock();
+    }
+
     window.setTimeout(() => {
       document.body.classList.remove('gate-locked');
       gateEl.classList.add('is-hidden');
@@ -104,7 +110,7 @@ export function initGate({ onUnlock }) {
   function show() {
     step = 1;
     isTransitioning = false;
-    burstEl.innerHTML = '';
+    burstEl.replaceChildren();
     innerEl.classList.remove('is-switching');
     renderStep();
     gateEl.classList.remove('is-hidden');

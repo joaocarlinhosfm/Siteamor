@@ -1,7 +1,25 @@
 import { getData } from './store.js';
 
+const fullDateFormatter = new Intl.DateTimeFormat('pt-PT', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric'
+});
+
+const dayMonthLongFormatter = new Intl.DateTimeFormat('pt-PT', {
+  day: 'numeric',
+  month: 'long'
+});
+
+const dayMonthShortFormatter = new Intl.DateTimeFormat('pt-PT', {
+  day: 'numeric',
+  month: 'short'
+});
+
 export function initCounter() {
+  const sectionHeading = document.querySelector('#contador h2');
   const tabsWrap = document.getElementById('counter-tabs');
+  const nextTabBtn = tabsWrap ? tabsWrap.querySelector('[data-mode="next"]') : null;
   const gridEl = document.getElementById('counter-grid');
   const captionEl = document.getElementById('counter-caption');
   const tabBtns = document.querySelectorAll('.segmented-btn');
@@ -9,12 +27,32 @@ export function initCounter() {
   let mode = 'elapsed';
   let renderedMode = null;
   let cellRefs = [];
+  let cachedStartRaw = '';
 
   function getElapsedBreakdown(now, startDate) {
+    if (now <= startDate) {
+      return { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0, totalSec: 0 };
+    }
+
     let years = now.getFullYear() - startDate.getFullYear();
     let months = now.getMonth() - startDate.getMonth();
     let days = now.getDate() - startDate.getDate();
+    let hours = now.getHours() - startDate.getHours();
+    let minutes = now.getMinutes() - startDate.getMinutes();
+    let seconds = now.getSeconds() - startDate.getSeconds();
 
+    if (seconds < 0) {
+      seconds += 60;
+      minutes -= 1;
+    }
+    if (minutes < 0) {
+      minutes += 60;
+      hours -= 1;
+    }
+    if (hours < 0) {
+      hours += 24;
+      days -= 1;
+    }
     if (days < 0) {
       months -= 1;
       const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
@@ -26,31 +64,63 @@ export function initCounter() {
     }
 
     const totalSec = Math.max(0, Math.floor((now - startDate) / 1000));
-    const hours = Math.floor((totalSec % 86400) / 3600);
-    const minutes = Math.floor((totalSec % 3600) / 60);
-    const seconds = totalSec % 60;
 
-    return { years: Math.max(0, years), months, days, hours, minutes, seconds, totalSec };
+    return {
+      years: Math.max(0, years),
+      months: Math.max(0, months),
+      days: Math.max(0, days),
+      hours,
+      minutes,
+      seconds,
+      totalSec
+    };
   }
 
   function getNextAnniversary(now, startDate) {
     let targetYear = now.getFullYear();
-    let target = new Date(targetYear, startDate.getMonth(), startDate.getDate(), 0, 0, 0);
+    let target = new Date(
+      targetYear,
+      startDate.getMonth(),
+      startDate.getDate(),
+      startDate.getHours(),
+      startDate.getMinutes(),
+      startDate.getSeconds()
+    );
     if (target <= now) {
       targetYear += 1;
-      target = new Date(targetYear, startDate.getMonth(), startDate.getDate(), 0, 0, 0);
+      target = new Date(
+        targetYear,
+        startDate.getMonth(),
+        startDate.getDate(),
+        startDate.getHours(),
+        startDate.getMinutes(),
+        startDate.getSeconds()
+      );
     }
     const diffSec = Math.max(0, Math.floor((target - now) / 1000));
     return {
       days: Math.floor(diffSec / 86400),
       hours: Math.floor((diffSec % 86400) / 3600),
       minutes: Math.floor((diffSec % 3600) / 60),
-      targetYear
+      targetDate: target
     };
   }
 
+  function syncStaticLabels(startDate, rawStart) {
+    if (rawStart === cachedStartRaw || Number.isNaN(startDate.getTime())) return;
+    cachedStartRaw = rawStart;
+
+    if (sectionHeading) {
+      sectionHeading.textContent = `Cada segundo desde ${dayMonthLongFormatter.format(startDate)}`;
+    }
+    if (nextTabBtn) {
+      const shortLabel = dayMonthShortFormatter.format(startDate).replace('.', '');
+      nextTabBtn.textContent = `Próximo ${shortLabel}`;
+    }
+  }
+
   function buildCells(items) {
-    gridEl.innerHTML = '';
+    const nodes = [];
     cellRefs = items.map((item, idx) => {
       const cell = document.createElement('div');
       cell.className = 'counter-cell';
@@ -65,9 +135,10 @@ export function initCounter() {
       unitEl.textContent = item.label;
 
       cell.append(valueEl, unitEl);
-      gridEl.appendChild(cell);
+      nodes.push(cell);
       return { valueEl, unitEl };
     });
+    gridEl.replaceChildren(...nodes);
     renderedMode = mode;
   }
 
@@ -96,11 +167,18 @@ export function initCounter() {
   }
 
   function update() {
-    const startDate = new Date(getData().startDate);
+    const rawStart = getData().startDate;
+    const startDate = new Date(rawStart);
     const now = new Date();
+    syncStaticLabels(startDate, rawStart);
+
     const diff = getElapsedBreakdown(now, startDate);
 
     if (mode === 'elapsed') {
+      const formattedStart = Number.isNaN(startDate.getTime())
+        ? '31 de outubro de 2025'
+        : fullDateFormatter.format(startDate);
+
       syncCells(
         [
           { value: diff.years, label: diff.years === 1 ? 'ano' : 'anos' },
@@ -110,7 +188,7 @@ export function initCounter() {
           { value: String(diff.minutes).padStart(2, '0'), label: 'minutos' },
           { value: String(diff.seconds).padStart(2, '0'), label: 'segundos' }
         ],
-        'A contar sem pausa desde 31 de outubro de 2025.'
+        `A contar sem pausa desde ${formattedStart}.`
       );
       return;
     }
@@ -132,13 +210,17 @@ export function initCounter() {
     }
 
     const next = getNextAnniversary(now, startDate);
+    const formattedTarget = Number.isNaN(next.targetDate.getTime())
+      ? '31 de outubro'
+      : fullDateFormatter.format(next.targetDate);
+
     syncCells(
       [
-        { value: next.days, label: 'dias' },
+        { value: next.days, label: next.days === 1 ? 'dia' : 'dias' },
         { value: String(next.hours).padStart(2, '0'), label: 'horas' },
         { value: String(next.minutes).padStart(2, '0'), label: 'minutos' }
       ],
-      `Falta este tempo para celebrarmos 31 de outubro de ${next.targetYear}.`
+      `Falta este tempo para celebrarmos ${formattedTarget}.`
     );
   }
 

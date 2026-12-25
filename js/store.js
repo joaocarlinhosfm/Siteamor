@@ -3,6 +3,9 @@ import { HISTORIA_DATA } from './data.js';
 const DRAFT_STORAGE_KEY = 'joao_amanda_draft_v2';
 
 function cloneData(obj) {
+  if (typeof structuredClone === 'function') {
+    return structuredClone(obj);
+  }
   return JSON.parse(JSON.stringify(obj));
 }
 
@@ -31,10 +34,15 @@ function loadInitialData() {
 }
 
 let state = loadInitialData();
+let storageWarningActive = false;
 const listeners = new Set();
 
 export function getData() {
   return state;
+}
+
+export function isDraftStorageOverflow() {
+  return storageWarningActive;
 }
 
 export function subscribe(listener) {
@@ -46,12 +54,19 @@ export function updateData(updater) {
   const next = cloneData(state);
   updater(next);
   state = next;
+
+  let persisted = true;
   try {
     localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(state));
+    storageWarningActive = false;
   } catch {
-    // Caso o armazenamento fique cheio com fotos grandes, mantém em memória
+    // Caso o armazenamento local encha (ex.: várias fotos em Base64), mantém em memória e sinaliza o editor
+    persisted = false;
+    storageWarningActive = true;
   }
+
   listeners.forEach((fn) => fn(state));
+  return persisted;
 }
 
 export function resetDraft() {
@@ -60,6 +75,7 @@ export function resetDraft() {
   } catch {
     // Ignora erro de armazenamento
   }
+  storageWarningActive = false;
   state = cloneData(HISTORIA_DATA);
   listeners.forEach((fn) => fn(state));
 }
@@ -73,6 +89,5 @@ export function hasLocalDraft() {
 }
 
 export function serializeDataJs(data = state) {
-  return `export const HISTORIA_DATA = ${JSON.stringify(data, null, 2)};
-`;
+  return `export const HISTORIA_DATA = ${JSON.stringify(data, null, 2)};\n`;
 }

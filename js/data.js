@@ -10,9 +10,9 @@ export const HISTORIA_DATA = {
   startDate: '2025-10-31T00:00:00',
 
   audio: {
-    // Coloca a tua música em assets/audio/musica.mp3 (também deteta musica.mp3 na raiz)
+    // Banda sonora principal guardada em assets/audio/musica.mp3
     src: 'assets/audio/musica.mp3',
-    fallbackSrc: 'musica.mp3',
+    fallbackSrc: '',
     startTimeSeconds: 0
   },
 

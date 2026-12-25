@@ -1,12 +1,5 @@
 import { getData } from './store.js';
-
-function escapeHtml(str = '') {
-  return String(str)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-}
+import { escapeHtml, safeCssUrl } from './utils.js';
 
 export function initTimeline() {
   const progressBar = document.getElementById('scroll-progress');
@@ -52,8 +45,8 @@ export function initTimeline() {
     chaptersList.innerHTML = chapters
       .map((chapter) => {
         const bgStyle = chapter.photoUrl
-          ? `background-image: url('${chapter.photoUrl}'); background-position: ${chapter.photoPosition || 'center'};`
-          : `background-image: ${chapter.gradient || 'linear-gradient(140deg, #272238 0%, #101522 100%)'};`;
+          ? `background-image: ${escapeHtml(safeCssUrl(chapter.photoUrl))}; background-position: ${escapeHtml(chapter.photoPosition || 'center')};`
+          : `background-image: ${escapeHtml(chapter.gradient || 'linear-gradient(140deg, #272238 0%, #101522 100%)')};`;
 
         const metaText = [chapter.date, chapter.location].filter(Boolean).join(' · ');
 
@@ -81,7 +74,7 @@ export function initTimeline() {
 
   function openChapter(chapter) {
     if (chapter.photoUrl) {
-      modalMedia.style.backgroundImage = `url('${chapter.photoUrl}')`;
+      modalMedia.style.backgroundImage = safeCssUrl(chapter.photoUrl);
       modalMedia.style.backgroundPosition = chapter.photoPosition || 'center';
     } else {
       modalMedia.style.backgroundImage = chapter.gradient || 'linear-gradient(140deg, #272238 0%, #101522 100%)';

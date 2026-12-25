@@ -7,6 +7,7 @@ import { initCounter } from './counter.js';
 import { initTimeline } from './timeline.js';
 import { initConstellation } from './constellation.js';
 import { initLetterAndVault } from './letter.js';
+import { safeCssUrl } from './utils.js';
 
 function applyHeroContent() {
   const { hero } = getData();
@@ -16,7 +17,7 @@ function applyHeroContent() {
 
   const heroPhoto = document.getElementById('hero-photo');
   if (hero.photoUrl) {
-    heroPhoto.style.backgroundImage = `url('${hero.photoUrl}')`;
+    heroPhoto.style.backgroundImage = safeCssUrl(hero.photoUrl);
     heroPhoto.style.backgroundPosition = hero.photoPosition || 'center';
     heroPhoto.classList.add('has-photo');
   } else {
@@ -44,9 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const audio = initAudio();
   const gate = initGate({
+    onBeforeUnlock: () => {
+      audio.startMusic();
+    },
     onUnlock: () => {
       revealHero();
-      audio.startMusic();
     }
   });
 

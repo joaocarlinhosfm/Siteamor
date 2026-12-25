@@ -1,12 +1,5 @@
 import { getData } from './store.js';
-
-function escapeHtml(str = '') {
-  return String(str)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-}
+import { escapeHtml } from './utils.js';
 
 export function initLetterAndVault() {
   const stageEl = document.getElementById('envelope-stage');
@@ -56,7 +49,7 @@ export function initLetterAndVault() {
   }
 
   function spawnWaxParticles() {
-    particlesEl.innerHTML = '';
+    const dots = [];
     for (let i = 0; i < 10; i += 1) {
       const dot = document.createElement('span');
       dot.className = 'seal-particle';
@@ -64,8 +57,9 @@ export function initLetterAndVault() {
       const dist = 28 + Math.random() * 26;
       dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
       dot.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
-      particlesEl.appendChild(dot);
+      dots.push(dot);
     }
+    particlesEl.replaceChildren(...dots);
   }
 
   function openLetter() {
@@ -124,7 +118,7 @@ export function initLetterAndVault() {
     envelopeEl.classList.remove('is-opening', 'is-letter-rising');
     sealBtn.classList.remove('is-cracked', 'is-broken');
     stageEl.classList.remove('is-fading');
-    particlesEl.innerHTML = '';
+    particlesEl.replaceChildren();
     stageEl.hidden = false;
   }
 
