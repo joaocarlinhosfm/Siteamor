@@ -114,10 +114,10 @@ export const HISTORIA_DATA = {
     {
       id: 'campo',
       date: 'Setembro de 2026',
-      location: 'Bungalow no campo',
+      location: 'Vila Verde, Braga, Portugal',
       title: 'O nosso refúgio fora da rotina',
       excerpt: 'Manhãs sem pressa, natureza e risos longe do barulho.',
-      body: 'Foi daqueles fins de semana em que o relógio parece parar. Só nós, o campo e a certeza de que qualquer sítio contigo sabe a férias.',
+      body: 'Foi daqueles fins de semana em Vila Verde em que o relógio parece parar. Só nós, o bungalow no campo e a certeza de que qualquer sítio contigo sabe a férias.',
       photoUrl: '',
       photoPosition: 'center',
       photos: [],
@@ -177,11 +177,11 @@ export const HISTORIA_DATA = {
     },
     {
       id: 'lugar-campo',
-      name: 'Refúgio no Campo',
+      name: 'Vila Verde, Braga',
       date: 'Setembro de 2026',
-      x: 108,
-      y: 56,
-      note: 'O nosso bungalow longe da pressa, onde qualquer manhã simples soube a férias.',
+      x: 89,
+      y: 65,
+      note: 'O nosso bungalow de refúgio no campo em Vila Verde, Braga, onde qualquer manhã simples soube a férias.',
       chapterId: 'campo'
     }
   ],
@@ -224,7 +224,7 @@ export const HISTORIA_DATA = {
       id: 'sonho-bungalow',
       title: 'Fugir um fim de semana para um bungalow no meio da natureza',
       done: true,
-      note: 'Setembro de 2026 — o nosso refúgio sem relógio.'
+      note: 'Setembro de 2026 — o nosso refúgio sem relógio em Vila Verde, Braga.'
     },
     {
       id: 'sonho-viagem',

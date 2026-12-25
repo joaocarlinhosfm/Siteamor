@@ -177,7 +177,10 @@
         <svg id="constellation-svg" viewBox="0 0 360 280" role="group" aria-label="Constelação interativa de razões"></svg>
       </div>
       <div class="reason-box" aria-live="polite">
-        <p class="reason-progress" id="reason-progress"></p>
+        <div class="reason-box-head">
+          <p class="reason-progress" id="reason-progress"></p>
+          <button class="reason-reset-btn" id="constellation-reset" type="button" hidden>Apagar estrelas</button>
+        </div>
         <p class="reason-text" id="reason-text"></p>
       </div>
       <div class="secret-unlocked" id="secret-unlocked" hidden>

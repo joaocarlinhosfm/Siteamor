@@ -12,6 +12,7 @@ export const PORTUGAL_OUTLINE_PATH =
 export const PORTUGAL_PRESETS = [
   { label: 'Guimarães / Penha', x: 98, y: 82 },
   { label: 'Braga', x: 90, y: 73 },
+  { label: 'Vila Verde, Braga', x: 89, y: 65 },
   { label: 'Gerês / Minho', x: 108, y: 56 },
   { label: 'Viana do Castelo', x: 67, y: 62 },
   { label: 'Vidago / Chaves', x: 136, y: 66 },

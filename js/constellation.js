@@ -1,6 +1,6 @@
 import { getData } from './store.js';
 
-const STORAGE_KEY = 'joao_amanda_lit_stars_v1';
+const LEGACY_STORAGE_KEY = 'joao_amanda_lit_stars_v1';
 
 const STAR_COORDS = [
   { x: 46, y: 74 },
@@ -26,30 +26,23 @@ const CONNECTIONS = [
 export function initConstellation() {
   const svg = document.getElementById('constellation-svg');
   const progressEl = document.getElementById('reason-progress');
+  const resetBtn = document.getElementById('constellation-reset');
   const reasonEl = document.getElementById('reason-text');
   const secretBox = document.getElementById('secret-unlocked');
   const secretTitle = document.getElementById('secret-title');
   const secretBody = document.getElementById('secret-body');
 
+  // Limpa qualquer estado antigo bloqueado permanentemente em localStorage para o céu começar apagado a cada visita
+  try {
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch {
+    // Ignora erro caso armazenamento esteja restrito
+  }
+
   let litSet = new Set();
   let lastActive = null;
   let builtCount = -1;
   let swapTimer = null;
-
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    if (Array.isArray(saved)) litSet = new Set(saved);
-  } catch {
-    litSet = new Set();
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(litSet)));
-    } catch {
-      // Ignora erro caso armazenamento esteja restrito
-    }
-  }
 
   function setReasonText(nextText, animate = false) {
     if (!animate || reasonEl.textContent === nextText) {
@@ -80,7 +73,7 @@ export function initConstellation() {
       .map((pt, idx) => {
         const delay = ((idx % 5) * 0.45).toFixed(2);
         return `
-          <g class="star-node" data-star-index="${idx}" style="--twinkle-delay: ${delay}s;" role="button" tabindex="0" aria-label="Estrela ${idx + 1}">
+          <g class="star-node" data-star-index="${idx}" style="--twinkle-delay: ${delay}s;" role="button" tabindex="0" aria-label="Estrela ${idx + 1}" aria-pressed="false">
             <circle class="star-hit" cx="${pt.x}" cy="${pt.y}" r="22" />
             <circle class="star-ripple" cx="${pt.x}" cy="${pt.y}" r="9" />
             <circle class="star-halo" cx="${pt.x}" cy="${pt.y}" r="12" />
@@ -110,7 +103,11 @@ export function initConstellation() {
 
     svg.querySelectorAll('.star-node').forEach((node) => {
       const idx = Number(node.dataset.starIndex);
-      node.classList.toggle('is-lit', litSet.has(idx));
+      const isLit = litSet.has(idx);
+      const isCurrent = idx === lastActive;
+      node.classList.toggle('is-lit', isLit);
+      node.classList.toggle('is-current', isCurrent);
+      node.setAttribute('aria-pressed', String(isLit));
 
       if (idx === rippledIndex) {
         node.classList.remove('is-rippling');
@@ -127,6 +124,9 @@ export function initConstellation() {
     const validLit = Array.from(litSet).filter((i) => i < total);
 
     progressEl.textContent = `${validLit.length} de ${total} estrelas acesas`;
+    if (resetBtn) {
+      resetBtn.hidden = validLit.length === 0;
+    }
 
     let nextReason = 'Escolhe uma estrela acima para ler a primeira razão.';
     if (activeIndex !== null && activeIndex < total) {
@@ -148,9 +148,15 @@ export function initConstellation() {
   function activateStar(index) {
     lastActive = index;
     litSet.add(index);
-    saveState();
     syncSVGClasses(index);
     updateUI(index, true);
+  }
+
+  function resetConstellation() {
+    litSet.clear();
+    lastActive = null;
+    syncSVGClasses(null);
+    updateUI(null, true);
   }
 
   svg.addEventListener('click', (e) => {
@@ -167,11 +173,15 @@ export function initConstellation() {
     activateStar(Number(node.dataset.starIndex));
   });
 
+  if (resetBtn) {
+    resetBtn.addEventListener('click', resetConstellation);
+  }
+
   function refresh() {
     syncSVGClasses();
     updateUI(lastActive, false);
   }
 
   refresh();
-  return { refresh };
+  return { refresh, reset: resetConstellation };
 }
