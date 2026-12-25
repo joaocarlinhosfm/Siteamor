@@ -76,16 +76,16 @@ export const HISTORIA_DATA = {
       gradient: 'linear-gradient(140deg, #272238 0%, #101522 100%)'
     },
     {
-      id: 'verao',
-      date: 'Agosto de 2026',
-      location: 'Luz de velas e Vidago',
-      title: 'Música calma e descanso a dois',
-      excerpt: 'Entre cordas à luz das velas e água quente para desligar do mundo.',
-      body: 'Guardar a tua cara a ouvir o concerto e aqueles dias tranquilos em Vidago lembra-me sempre de como é fácil ser feliz contigo sem precisar de grandes complicações.',
+      id: 'freixo',
+      date: '2 de agosto de 2026',
+      location: 'Pestana Palácio do Freixo, Porto',
+      title: 'Candlelight: Disney Princess',
+      excerpt: 'Centenas de velas, melodias encantadas e o brilho nos teus olhos ao meu lado.',
+      body: 'Ver a tua cara iluminada pelas velas no Pestana Palácio do Freixo a ouvir cada música do Candlelight: Disney Princess foi mágico. Uma noite digna de conto de fadas que ficou guardada para sempre na nossa história.',
       photoUrl: '',
       photoPosition: 'center',
       photos: [],
-      gradient: 'linear-gradient(140deg, #1E2E36 0%, #101520 100%)'
+      gradient: 'linear-gradient(140deg, #3B281B 0%, #131624 100%)'
     },
     {
       id: 'campo',
@@ -125,13 +125,13 @@ export const HISTORIA_DATA = {
       chapterId: 'penha'
     },
     {
-      id: 'lugar-vidago',
-      name: 'Vidago',
-      date: 'Agosto de 2026',
-      x: 136,
-      y: 66,
-      note: 'Dias lentos, água quente, música à luz das velas e descanso só para nós.',
-      chapterId: 'verao'
+      id: 'lugar-freixo',
+      name: 'Palácio do Freixo, Porto',
+      date: '2 de agosto de 2026',
+      x: 81,
+      y: 105,
+      note: 'A nossa noite mágica a assistir ao concerto Candlelight: Disney Princess no Pestana Palácio do Freixo.',
+      chapterId: 'freixo'
     },
     {
       id: 'lugar-campo',
@@ -170,7 +170,7 @@ export const HISTORIA_DATA = {
       id: 'sonho-velas',
       title: 'Ouvir um concerto inteiro à luz das velas lado a lado',
       done: true,
-      note: 'Agosto de 2026 — e ainda hoje me lembro do brilho nos teus olhos.'
+      note: '2 de agosto de 2026 — Candlelight: Disney Princess no Pestana Palácio do Freixo.'
     },
     {
       id: 'sonho-bungalow',
