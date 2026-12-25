@@ -120,7 +120,7 @@
       </div>
     </section>
 
-    <!-- 2. Contador vivo -->
+    <!-- 2. Contador vivo + Gatilho O Nosso Wrapped (#3) -->
     <section class="section" id="contador">
       <h2 class="reveal-text">Cada segundo desde 31 de outubro</h2>
       <div class="segmented" id="counter-tabs" role="tablist" aria-label="Modo do contador" style="--tab-index: 0;">
@@ -131,11 +131,58 @@
       </div>
       <div class="counter-grid" id="counter-grid" aria-live="polite"></div>
       <p class="counter-caption" id="counter-caption"></p>
+
+      <div class="wrapped-cta-wrap">
+        <button class="btn-ghost wrapped-trigger-btn" id="wrapped-open-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="m12 3 1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z"/>
+            <path d="m19 15 .9 2.1 2.1.9-2.1.9L19 21l-.9-2.1-2.1-.9 2.1-.9L19 15Z"/>
+          </svg>
+          <span id="wrapped-open-label">Ver o Nosso Wrapped</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2.5. Frasco de Bilhetes Diários (#7) -->
+    <section class="section section-compact" id="bilhete-diario" aria-label="Bilhete diário">
+      <article class="daily-note-card" id="daily-note-card" aria-live="polite">
+        <div class="daily-note-top">
+          <span class="daily-note-badge" id="daily-note-badge">O teu bilhete de hoje</span>
+          <button class="daily-note-btn" id="daily-note-next" type="button">Tirar outro bilhete</button>
+        </div>
+        <p class="daily-note-text" id="daily-note-text"></p>
+      </article>
     </section>
 
     <!-- 3. Interlúdio poético ao fazer scroll -->
     <section class="section interlude" id="interludio" aria-label="Nota pessoal">
       <p class="interlude-text" id="interlude-text"></p>
+    </section>
+
+    <!-- 3.5. O Céu Real da Noite em que Tudo Começou (#4) -->
+    <section class="section" id="ceu-noite">
+      <h2 class="reveal-text">O céu por cima de nós</h2>
+      <p class="section-intro">O mapa estelar real e a fase exata da Lua vistos de Guimarães nas duas noites em que tudo começou.</p>
+
+      <div class="segmented is-two" id="nightsky-tabs" role="tablist" aria-label="Escolher noite especial" style="--tab-index: 0;"></div>
+
+      <div class="nightsky-card">
+        <div class="nightsky-dome-wrap">
+          <svg id="nightsky-svg" viewBox="0 0 320 320" role="img" aria-label="Mapa astronómico real do céu noturno"></svg>
+        </div>
+        <div class="nightsky-info">
+          <p class="nightsky-meta" id="nightsky-meta"></p>
+          <h3 class="nightsky-title" id="nightsky-title"></h3>
+          <div class="nightsky-moon-row">
+            <div class="nightsky-moon-graphic" id="nightsky-moon-graphic"></div>
+            <div>
+              <p class="nightsky-moon-name" id="nightsky-moon-name"></p>
+              <p class="nightsky-moon-illum" id="nightsky-moon-illum"></p>
+            </div>
+          </div>
+          <p class="nightsky-caption" id="nightsky-caption"></p>
+        </div>
+      </div>
     </section>
 
     <!-- 4. Capítulos / Painéis + Galeria Polaroid -->
@@ -189,6 +236,41 @@
       </div>
     </section>
 
+    <!-- 6.5. Toque de Batimento Cardíaco (#9) -->
+    <section class="section" id="batimento">
+      <h2 class="reveal-text">Sente o meu coração</h2>
+      <p class="section-intro" id="heartbeat-prompt">Mantém o dedo encostado ao coração para sentires o ritmo com que ele bate por ti.</p>
+
+      <div class="heartbeat-stage" id="heartbeat-stage">
+        <button class="heartbeat-btn" id="heartbeat-btn" type="button" aria-label="Mantém premido para sentir o batimento">
+          <svg class="heartbeat-ring-svg" viewBox="0 0 112 112" aria-hidden="true">
+            <circle class="heartbeat-ring-track" cx="56" cy="56" r="46" />
+            <circle class="heartbeat-ring-progress" id="heartbeat-ring-progress" cx="56" cy="56" r="46" />
+          </svg>
+          <span class="heartbeat-pulse-aura" aria-hidden="true"></span>
+          <svg class="heartbeat-core-icon" width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 20.5s-7.5-4.7-9.4-9.1C1.1 7.8 3.3 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.8 1.5-1.7 3.1-2.8 5.2-2.8 3.5 0 5.7 3.3 4.2 6.9-1.9 4.4-9.4 9.1-9.4 9.1Z"/>
+          </svg>
+        </button>
+        <p class="heartbeat-status" id="heartbeat-status" aria-live="polite">Toca e mantém premido</p>
+      </div>
+
+      <div class="secret-unlocked" id="heartbeat-secret" hidden>
+        <h3 id="heartbeat-secret-title"></h3>
+        <p id="heartbeat-secret-body"></p>
+      </div>
+    </section>
+
+    <!-- 6.8. Raspadinhas Douradas de Encontros (#1) -->
+    <section class="section" id="raspadinhas">
+      <div class="section-head">
+        <h2 class="reveal-text">Escolhe e raspa</h2>
+        <button class="btn-ghost editor-inline-add" id="inline-add-scratch" type="button" hidden>+ Nova raspadinha</button>
+      </div>
+      <p class="section-intro">Raspa a película dourada com o dedo para revelar ideias para os nossos próximos encontros.</p>
+      <div class="scratch-grid" id="scratch-grid"></div>
+    </section>
+
     <!-- 7. Lista de Sonhos a Dois -->
     <section class="section" id="sonhos">
       <div class="section-head">
@@ -208,7 +290,7 @@
       <div class="dreams-list" id="dreams-list"></div>
     </section>
 
-    <!-- 8. Carta selada com selo de cera 3D + Nota de Voz -->
+    <!-- 8. Carta selada com selo de cera 3D + P.S. em Tinta Invisível (#2) + Nota de Voz + WhatsApp (#8) -->
     <section class="section" id="carta">
       <h2 class="reveal-text">Uma carta para ti</h2>
 
@@ -266,6 +348,18 @@
         <div class="letter-body" id="letter-body"></div>
         <p class="letter-signature" id="letter-signature"></p>
 
+        <!-- P.S. em Tinta Invisível à luz de vela (#2) -->
+        <div class="letter-ps-wrap" id="letter-ps-wrap" hidden>
+          <div class="letter-ps-head">
+            <span class="letter-ps-hint" id="letter-ps-hint">Passa o dedo devagar para iluminar o P.S. escondido</span>
+            <button class="letter-ps-toggle" id="letter-ps-toggle" type="button" aria-expanded="false">Iluminar tudo</button>
+          </div>
+          <div class="letter-ps-box" id="letter-ps-box" style="--candle-x: 50%; --candle-y: 50%;">
+            <p class="letter-ps-base" id="letter-ps-base"></p>
+            <p class="letter-ps-glow" id="letter-ps-glow" aria-hidden="true"></p>
+          </div>
+        </div>
+
         <!-- Nota de voz opcional com audio ducking -->
         <div class="voice-note-card" id="letter-voice-wrap" hidden>
           <button class="voice-play-btn" id="voice-play-btn" type="button" aria-label="Reproduzir nota de voz" aria-pressed="false">
@@ -288,7 +382,10 @@
           </div>
         </div>
 
-        <button class="btn-ghost letter-reseal" id="reseal-btn" type="button">Voltar a selar a carta</button>
+        <div class="letter-footer-actions">
+          <a class="btn-primary letter-wa-btn" id="letter-whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Responder ao João no WhatsApp</a>
+          <button class="btn-ghost" id="reseal-btn" type="button">Voltar a selar a carta</button>
+        </div>
       </article>
     </section>
 
@@ -335,12 +432,13 @@
         <p class="capsule-greeting modal-stagger" id="capsule-modal-greeting"></p>
         <div class="capsule-body modal-stagger" id="capsule-modal-body"></div>
         <p class="capsule-signature modal-stagger" id="capsule-modal-signature"></p>
+        <a class="btn-primary modal-wa-btn" id="capsule-whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Mandar um beijo no WhatsApp</a>
         <button class="btn-ghost modal-close-btn" id="capsule-modal-close" type="button">Guardar de novo</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal do cofre secreto (Múltiplos Vales Colecionáveis) -->
+  <!-- Modal do cofre secreto (Múltiplos Vales Colecionáveis + Resgate WhatsApp) -->
   <div class="modal" id="vault-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title">
     <div class="modal-backdrop" data-close-modal="vault-modal"></div>
     <div class="modal-sheet">
@@ -363,6 +461,7 @@
           <span class="vault-reward-code" id="vault-reward-code"></span>
           <h3 class="modal-title" id="vault-reward-title"></h3>
           <p class="modal-text" id="vault-reward-body"></p>
+          <a class="btn-primary vault-wa-btn" id="vault-whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Resgatar vale no WhatsApp</a>
         </div>
 
         <div class="vault-wallet" id="vault-wallet-wrap" hidden>
@@ -371,6 +470,21 @@
         </div>
 
         <button class="btn-ghost modal-close-btn" id="vault-close" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ecrã inteiro "O Nosso Wrapped" (#3) -->
+  <div class="wrapped-modal" id="wrapped-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="O Nosso Wrapped">
+    <div class="wrapped-shell">
+      <div class="wrapped-top">
+        <div class="wrapped-bars" id="wrapped-bars" aria-hidden="true"></div>
+        <button class="wrapped-close-btn" id="wrapped-close" type="button" aria-label="Fechar retrospetiva">✕</button>
+      </div>
+      <div class="wrapped-slide-stage" id="wrapped-slide-stage" aria-live="polite"></div>
+      <div class="wrapped-nav">
+        <button class="btn-ghost" id="wrapped-prev" type="button">Anterior</button>
+        <button class="btn-primary" id="wrapped-next" type="button">Seguinte</button>
       </div>
     </div>
   </div>

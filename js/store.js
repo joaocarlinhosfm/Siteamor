@@ -1,7 +1,7 @@
 import { HISTORIA_DATA } from './data.js';
 
-const DRAFT_STORAGE_KEY = 'joao_amanda_draft_v5';
-const LEGACY_DRAFT_KEY = 'joao_amanda_draft_v2';
+const DRAFT_STORAGE_KEY = 'joao_amanda_draft_v6';
+const LEGACY_KEYS = ['joao_amanda_draft_v5', 'joao_amanda_draft_v2'];
 
 function cloneData(obj) {
   if (typeof structuredClone === 'function') {
@@ -36,7 +36,6 @@ function normalizeVault(savedVault, baseVault) {
   if (Array.isArray(savedVault.vouchers) && savedVault.vouchers.length > 0) {
     return { ...baseVault, ...savedVault };
   }
-  // Migração transparente do cofre antigo (código único) para lista de vales
   if (savedVault.code && savedVault.rewardTitle) {
     const migratedFirst = {
       id: 'vale-principal',
@@ -58,8 +57,15 @@ function loadInitialData() {
   base.chapters = base.chapters.map(normalizeChapter);
 
   try {
-    const raw = localStorage.getItem(DRAFT_STORAGE_KEY) || localStorage.getItem(LEGACY_DRAFT_KEY);
+    let raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) {
+      for (const k of LEGACY_KEYS) {
+        raw = localStorage.getItem(k);
+        if (raw) break;
+      }
+    }
     if (!raw) return base;
+
     const saved = JSON.parse(raw);
     const chaptersRaw = Array.isArray(saved.chapters) ? saved.chapters : base.chapters;
 
@@ -67,16 +73,29 @@ function loadInitialData() {
       ...base,
       ...saved,
       access: { ...base.access, ...(saved.access || {}) },
+      whatsapp: { ...base.whatsapp, ...(saved.whatsapp || {}) },
       audio: { ...base.audio, ...(saved.audio || {}) },
       gate: { ...base.gate, ...(saved.gate || {}) },
       hero: { ...base.hero, ...(saved.hero || {}) },
+      wrapped: { ...base.wrapped, ...(saved.wrapped || {}) },
+      nightSky: {
+        ...base.nightSky,
+        ...(saved.nightSky || {}),
+        moments:
+          saved.nightSky && Array.isArray(saved.nightSky.moments) && saved.nightSky.moments.length > 0
+            ? saved.nightSky.moments
+            : base.nightSky.moments
+      },
       constellationSecret: { ...base.constellationSecret, ...(saved.constellationSecret || {}) },
+      heartbeat: { ...base.heartbeat, ...(saved.heartbeat || {}) },
       letter: { ...base.letter, ...(saved.letter || {}) },
       vault: normalizeVault(saved.vault, base.vault),
       chapters: chaptersRaw.map(normalizeChapter),
       places: Array.isArray(saved.places) ? saved.places : base.places,
       dreams: Array.isArray(saved.dreams) ? saved.dreams : base.dreams,
       capsules: Array.isArray(saved.capsules) ? saved.capsules : base.capsules,
+      scratchCards: Array.isArray(saved.scratchCards) ? saved.scratchCards : base.scratchCards,
+      dailyNotes: Array.isArray(saved.dailyNotes) && saved.dailyNotes.length > 0 ? saved.dailyNotes : base.dailyNotes,
       reasons: Array.isArray(saved.reasons) ? saved.reasons : base.reasons
     };
   } catch {
@@ -112,7 +131,7 @@ export function updateData(updater) {
   let persisted = true;
   try {
     localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(state));
-    localStorage.removeItem(LEGACY_DRAFT_KEY);
+    LEGACY_KEYS.forEach((k) => localStorage.removeItem(k));
     storageWarningActive = false;
   } catch {
     persisted = false;
@@ -126,7 +145,7 @@ export function updateData(updater) {
 export function resetDraft() {
   try {
     localStorage.removeItem(DRAFT_STORAGE_KEY);
-    localStorage.removeItem(LEGACY_DRAFT_KEY);
+    LEGACY_KEYS.forEach((k) => localStorage.removeItem(k));
   } catch {
     // Ignora erro de armazenamento
   }

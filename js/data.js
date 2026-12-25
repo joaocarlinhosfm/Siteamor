@@ -9,6 +9,12 @@ export const HISTORIA_DATA = {
 
   startDate: '2025-10-31T00:00:00',
 
+  // Ponte direta para WhatsApp (se phone ficar vazio, abre o WhatsApp para escolher a tua conversa já com o texto pronto)
+  whatsapp: {
+    phone: '',
+    letterReplyText: 'Amor, acabei de ler a tua carta no nosso site e fiquei de coração cheio.'
+  },
+
   audio: {
     // Banda sonora principal guardada em assets/audio/musica.mp3
     src: 'assets/audio/musica.mp3',
@@ -47,8 +53,61 @@ export const HISTORIA_DATA = {
     photoPosition: 'center'
   },
 
+  // #3 — O Nosso Wrapped (Retrospetiva animada em formato Stories + cartão descarregável)
+  wrapped: {
+    buttonLabel: 'Ver o Nosso Wrapped',
+    badge: 'A Nossa Retrospetiva',
+    highlightTitle: 'Momentos dignos de filme',
+    highlightBody:
+      'Entre girassóis junto ao mar, centenas de velas no Palácio do Freixo, os 516 metros lá no alto em Arouca e a paz de Vila Verde — contigo tudo fica inesquecível.',
+    nextWish:
+      'Mais viagens improvisadas, muitos pores do sol sem relógio e uma vida inteira a somar capítulos contigo.'
+  },
+
+  // #7 — Frasco de Bilhetes Diários ("Um bilhete meu para hoje")
+  dailyNotes: [
+    'Lembrete de hoje: continuas a ser a minha pessoa favorita no mundo inteiro.',
+    'Adoro a paz imediata que sinto sempre que te abraço sem pressa.',
+    'Seja num concerto à luz das velas ou numa tarde simples de sofá, o melhor plano é sempre contigo.',
+    'Se hoje o dia estiver corrido, respira fundo: estou aqui a torcer por ti em tudo.',
+    'Ainda penso naquele pôr do sol de 15 de outubro na Penha e na sorte que tive.',
+    'O som da tua gargalhada continua a ser a minha música preferida.',
+    'Obrigado por tornares qualquer viagem de carro dez vezes mais divertida.',
+    'Orgulho-me tanto da mulher incrível, forte e carinhosa que és.',
+    'Qualquer sítio do mapa sabe a férias desde que estejas ao meu lado.',
+    'Guardo cada detalhe teu como quem guarda a coisa mais preciosa que tem.',
+    'Prometo continuar a escolher-te nos dias grandes de festa e nos dias pequenos de rotina.',
+    'Se estiveres a ler isto com saudades: também estou a pensar em ti agora.'
+  ],
+
   interlude:
     'Não foi preciso nenhum grande discurso para perceber que eras tu. Bastou a forma como o tempo abrandou quando ficámos lado a lado e tudo à volta passou a fazer mais sentido.',
+
+  // #4 — O Céu Real da Noite em que Tudo Começou (Mapa Astronómico + Fase da Lua)
+  nightSky: {
+    moments: [
+      {
+        id: 'ceu-penha',
+        label: '15 out · Penha',
+        title: 'O céu sobre a Penha',
+        locationLabel: 'Guimarães · 41.44° N, 8.27° W',
+        isoDate: '2025-10-15T21:30:00',
+        lat: 41.44,
+        lon: -8.27,
+        caption: 'Na noite em que aquele pôr do sol em Guimarães mudou tudo, estas eram as estrelas e a Lua exatas por cima de nós.'
+      },
+      {
+        id: 'ceu-inicio',
+        label: '31 out · O nosso dia',
+        title: 'O céu da noite do nosso sim',
+        locationLabel: 'Guimarães · 41.44° N, 8.27° W',
+        isoDate: '2025-10-31T22:00:00',
+        lat: 41.44,
+        lon: -8.27,
+        caption: 'Sob este céu real de outono e uma Lua crescente luminosa, deixámos de ser acaso e passámos a ser escolha.'
+      }
+    ]
+  },
 
   chapters: [
     {
@@ -206,6 +265,42 @@ export const HISTORIA_DATA = {
     body: 'Doze estrelas são poucas para tudo o que admiro em ti. Obrigado por iluminares a minha vida todos os dias, Amanda.'
   },
 
+  // #9 — Toque de Batimento Cardíaco ("Mantém premido")
+  heartbeat: {
+    prompt: 'Mantém o dedo encostado ao coração para sentires o ritmo com que ele bate por ti.',
+    secretTitle: 'O meu lugar favorito',
+    secretMessage:
+      'É exatamente assim — entre a maior paz do mundo e o coração acelerado — que eu fico sempre que te vejo chegar, Amanda.'
+  },
+
+  // #1 — Raspadinhas Douradas de Encontros (Scratch-to-Reveal)
+  scratchCards: [
+    {
+      id: 'rasp-jantar',
+      category: 'Noite Especial',
+      title: 'Jantar Surpresa às Escuras',
+      detail: 'Só tens de escolher a roupa: o restaurante, a boleia e a sobremesa ficam 100% por minha conta.'
+    },
+    {
+      id: 'rasp-pordosol',
+      category: 'Ao Ar Livre',
+      title: 'Piquenique ao Pôr do Sol',
+      detail: 'Uma manta num miradouro bonito, os teus petiscos preferidos e nós os dois até acenderem as estrelas.'
+    },
+    {
+      id: 'rasp-chef',
+      category: 'Em Casa',
+      title: 'Noite de Chef a Quatro Mãos',
+      detail: 'Escolhemos um prato novo para cozinhar juntos com música calma, luz baixa e zero pressa.'
+    },
+    {
+      id: 'rasp-estrada',
+      category: 'Aventura',
+      title: 'Passeio Sem Destino no Mapa',
+      detail: 'Saímos de manhã sem roteiro fixo: tu dizes se viramos à esquerda ou à direita até descobrirmos um sítio novo.'
+    }
+  ],
+
   // Lista de Sonhos e Promessas a Dois
   dreams: [
     {
@@ -260,6 +355,8 @@ export const HISTORIA_DATA = {
       'Obrigado por cada sorriso, por cada conversa até tarde e por escolheres caminhar ao meu lado. Prometo continuar a cuidar de nós nos grandes dias e, sobretudo, nos pequenos.'
     ],
     signature: 'Sempre teu, João',
+    // #2 — P.S. escondido em tinta invisível (revelado ao passar o dedo à luz da vela)
+    ps: 'P.S. — Se pudesse voltar atrás àquele dia 15 de outubro na Penha, voltaria a escolher-te mil vezes seguidas sem mudar um único segundo.',
     voiceUrl: '',
     voiceLabel: 'Ouvir a minha voz'
   },

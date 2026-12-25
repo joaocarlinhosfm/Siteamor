@@ -16,3 +16,11 @@ export function safeCssUrl(url = '') {
     .replaceAll("'", "\\'");
   return clean ? `url("${clean}")` : 'none';
 }
+
+export function buildWhatsAppUrl(message = '', phone = '') {
+  const cleanPhone = String(phone || '').replace(/\D/g, '');
+  const encoded = encodeURIComponent(String(message || '').trim());
+  return cleanPhone
+    ? `https://wa.me/${cleanPhone}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
+}

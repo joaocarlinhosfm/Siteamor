@@ -1,5 +1,5 @@
 import { getData } from './store.js';
-import { escapeHtml } from './utils.js';
+import { escapeHtml, buildWhatsAppUrl } from './utils.js';
 
 const UNLOCKED_VOUCHERS_KEY = 'joao_amanda_unlocked_vouchers_v1';
 
@@ -39,6 +39,15 @@ export function initLetterAndVault({ audio } = {}) {
   const bodyEl = document.getElementById('letter-body');
   const signatureEl = document.getElementById('letter-signature');
   const resealBtn = document.getElementById('reseal-btn');
+  const letterWaBtn = document.getElementById('letter-whatsapp-btn');
+
+  // P.S. em Tinta Invisível (#2)
+  const psWrap = document.getElementById('letter-ps-wrap');
+  const psBox = document.getElementById('letter-ps-box');
+  const psHintEl = document.getElementById('letter-ps-hint');
+  const psTextBase = document.getElementById('letter-ps-base');
+  const psTextGlow = document.getElementById('letter-ps-glow');
+  const psToggleBtn = document.getElementById('letter-ps-toggle');
 
   // Nota de voz
   const voiceWrap = document.getElementById('letter-voice-wrap');
@@ -60,12 +69,18 @@ export function initLetterAndVault({ audio } = {}) {
   const vaultRewardCode = document.getElementById('vault-reward-code');
   const vaultRewardTitle = document.getElementById('vault-reward-title');
   const vaultRewardBody = document.getElementById('vault-reward-body');
+  const vaultWaBtn = document.getElementById('vault-whatsapp-btn');
   const vaultWalletWrap = document.getElementById('vault-wallet-wrap');
   const vaultWalletList = document.getElementById('vault-wallet-list');
   const vaultClose = document.getElementById('vault-close');
 
   let isOpening = false;
   let openTimers = [];
+
+  // Estado do P.S. à luz de vela
+  let psTravelDist = 0;
+  let lastPsPoint = null;
+  let psWarmed = false;
 
   // Motor da nota de voz
   const voiceAudio = new Audio();
@@ -95,6 +110,81 @@ export function initLetterAndVault({ audio } = {}) {
   function clearOpenTimers() {
     openTimers.forEach((id) => window.clearTimeout(id));
     openTimers = [];
+  }
+
+  function resetInvisiblePs() {
+    psTravelDist = 0;
+    lastPsPoint = null;
+    psWarmed = false;
+    if (psBox) {
+      psBox.classList.remove('is-active-touch', 'is-warmed');
+      psBox.style.setProperty('--candle-x', '50%');
+      psBox.style.setProperty('--candle-y', '50%');
+    }
+    if (psHintEl) psHintEl.textContent = 'Passa o dedo devagar para iluminar o P.S. escondido';
+    if (psToggleBtn) {
+      psToggleBtn.textContent = 'Iluminar tudo';
+      psToggleBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function markPsWarmed() {
+    if (psWarmed || !psBox) return;
+    psWarmed = true;
+    psBox.classList.add('is-warmed');
+    if (psHintEl) psHintEl.textContent = 'Nota secreta iluminada';
+    if (psToggleBtn) {
+      psToggleBtn.textContent = 'Ocultar P.S.';
+      psToggleBtn.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  if (psBox) {
+    const updateCandlePos = (clientX, clientY) => {
+      const rect = psBox.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const pctX = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      const pctY = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+      psBox.style.setProperty('--candle-x', `${pctX.toFixed(1)}%`);
+      psBox.style.setProperty('--candle-y', `${pctY.toFixed(1)}%`);
+
+      if (lastPsPoint) {
+        psTravelDist += Math.hypot(clientX - lastPsPoint.x, clientY - lastPsPoint.y);
+        if (psTravelDist >= 135) {
+          markPsWarmed();
+        }
+      }
+      lastPsPoint = { x: clientX, y: clientY };
+    };
+
+    psBox.addEventListener('pointerdown', (e) => {
+      psBox.classList.add('is-active-touch');
+      lastPsPoint = { x: e.clientX, y: e.clientY };
+      updateCandlePos(e.clientX, e.clientY);
+    });
+
+    psBox.addEventListener('pointermove', (e) => {
+      psBox.classList.add('is-active-touch');
+      updateCandlePos(e.clientX, e.clientY);
+    });
+
+    const endTouch = () => {
+      lastPsPoint = null;
+      psBox.classList.remove('is-active-touch');
+    };
+    psBox.addEventListener('pointerup', endTouch);
+    psBox.addEventListener('pointerleave', endTouch);
+    psBox.addEventListener('pointercancel', endTouch);
+  }
+
+  if (psToggleBtn) {
+    psToggleBtn.addEventListener('click', () => {
+      if (psWarmed) {
+        resetInvisiblePs();
+      } else {
+        markPsWarmed();
+      }
+    });
   }
 
   function stopVoiceNote() {
@@ -179,7 +269,9 @@ export function initLetterAndVault({ audio } = {}) {
   });
 
   function renderVaultUI(animateCard = false) {
-    const vouchers = getNormalizedVouchers(getData().vault);
+    const data = getData();
+    const vouchers = getNormalizedVouchers(data.vault);
+    const phone = data.whatsapp?.phone || '';
     const validUnlocked = vouchers.filter((v) => unlockedIds.has(v.id));
     const nextLocked = vouchers.find((v) => !unlockedIds.has(v.id));
 
@@ -199,13 +291,22 @@ export function initLetterAndVault({ audio } = {}) {
       }
     }
 
-    let activeVoucher = validUnlocked.find((v) => v.id === activeVoucherId) || validUnlocked[validUnlocked.length - 1] || null;
+    const activeVoucher =
+      validUnlocked.find((v) => v.id === activeVoucherId) ||
+      validUnlocked[validUnlocked.length - 1] ||
+      null;
+
     if (activeVoucher) {
       activeVoucherId = activeVoucher.id;
       vaultReward.hidden = false;
       if (vaultRewardCode) vaultRewardCode.textContent = `Vale #${activeVoucher.code}`;
       vaultRewardTitle.textContent = activeVoucher.title;
       vaultRewardBody.textContent = activeVoucher.body;
+
+      if (vaultWaBtn) {
+        const msg = `Amor, acabei de desbloquear o «${activeVoucher.title}» (código ${activeVoucher.code}) no nosso site e quero resgatá-lo contigo!`;
+        vaultWaBtn.href = buildWhatsAppUrl(msg, phone);
+      }
 
       if (animateCard) {
         vaultReward.classList.remove('is-revealed');
@@ -237,7 +338,8 @@ export function initLetterAndVault({ audio } = {}) {
   }
 
   function renderLetterContent() {
-    const { letter } = getData();
+    const data = getData();
+    const { letter, whatsapp } = data;
     const alreadyOpen = !paperEl.hidden;
 
     greetingEl.textContent = letter.greeting;
@@ -248,6 +350,27 @@ export function initLetterAndVault({ audio } = {}) {
       .map((text) => `<p class="letter-paragraph ${alreadyOpen ? 'is-visible' : ''}">${escapeHtml(text)}</p>`)
       .join('');
 
+    // P.S. em tinta invisível
+    if (psWrap && psTextBase && psTextGlow) {
+      const psClean = String(letter.ps || '').trim();
+      if (psClean) {
+        psWrap.hidden = false;
+        psTextBase.textContent = psClean;
+        psTextGlow.textContent = psClean;
+      } else {
+        psWrap.hidden = true;
+      }
+    }
+
+    // Link WhatsApp da carta
+    if (letterWaBtn) {
+      const replyMsg =
+        whatsapp?.letterReplyText ||
+        'Amor, acabei de ler a tua carta no nosso site e fiquei de coração cheio.';
+      letterWaBtn.href = buildWhatsAppUrl(replyMsg, whatsapp?.phone || '');
+    }
+
+    // Nota de voz
     if (voiceWrap) {
       const voiceSrc = String(letter.voiceUrl || '').trim();
       if (voiceSrc) {
@@ -284,6 +407,7 @@ export function initLetterAndVault({ audio } = {}) {
     if (isOpening) return;
     isOpening = true;
     clearOpenTimers();
+    resetInvisiblePs();
 
     sealBtn.classList.add('is-cracked');
     spawnWaxParticles();
@@ -330,6 +454,7 @@ export function initLetterAndVault({ audio } = {}) {
   function resealLetter() {
     clearOpenTimers();
     stopVoiceNote();
+    resetInvisiblePs();
     isOpening = false;
     paperEl.hidden = true;
     paperEl.querySelectorAll('.letter-paragraph').forEach((p) => p.classList.remove('is-visible'));

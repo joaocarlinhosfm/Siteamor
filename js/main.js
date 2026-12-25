@@ -4,9 +4,14 @@ import { initAudio } from './audio.js';
 import { initGate } from './gate.js';
 import { initStarfield } from './starfield.js';
 import { initCounter } from './counter.js';
+import { initWrapped } from './wrapped.js';
+import { initDailyNote } from './dailynote.js';
+import { initNightSky } from './nightsky.js';
 import { initTimeline } from './timeline.js';
 import { initPlaces } from './places.js';
 import { initConstellation } from './constellation.js';
+import { initHeartbeat } from './heartbeat.js';
+import { initScratchCards } from './scratch.js';
 import { initDreams } from './dreams.js';
 import { initLetterAndVault } from './letter.js';
 import { initCapsules } from './capsules.js';
@@ -58,11 +63,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initStarfield();
   const counter = initCounter();
+  const wrapped = initWrapped();
+  const dailyNote = initDailyNote();
+  const nightSky = initNightSky();
   const timeline = initTimeline();
   const places = initPlaces({
     onOpenChapter: (chapterId) => timeline.openChapterById(chapterId)
   });
   const constellation = initConstellation();
+  const heartbeat = initHeartbeat();
+  const scratch = initScratchCards();
   const dreams = initDreams();
   const letter = initLetterAndVault({ audio });
   const capsules = initCapsules();
@@ -74,9 +84,14 @@ document.addEventListener('DOMContentLoaded', () => {
     audio.refresh();
     gate.refresh();
     counter.refresh();
+    wrapped.refresh();
+    dailyNote.refresh();
+    nightSky.refresh();
     timeline.refresh();
     places.refresh();
     constellation.refresh();
+    heartbeat.refresh();
+    scratch.refresh();
     dreams.refresh();
     letter.refresh();
     capsules.refresh();
@@ -90,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
       gate.hideImmediate();
       revealHero();
       const { initEditor } = await import('./editor.js');
-      initEditor({ timeline, places, dreams, capsules });
+      initEditor({ timeline, places, dreams, capsules, scratch });
     }
   });
 });

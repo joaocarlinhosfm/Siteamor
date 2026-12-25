@@ -67,6 +67,7 @@
 /* Seletor segmentado com indicador deslizante (sliding pill) */
 .segmented {
   position: relative;
+  flex-shrink: 0;
   margin-top: 1.5rem;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -95,10 +96,14 @@
   position: relative;
   z-index: 1;
   min-height: 40px;
+  padding: 0 0.45rem;
   border-radius: 999px;
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: color var(--duration-fast) var(--ease-out);
 }
 
@@ -1514,4 +1519,724 @@
   border-color: rgba(229, 180, 116, 0.6);
   background-color: var(--accent-soft);
   color: var(--accent);
+}
+
+/* ==========================================================================
+   v6: O Nosso Wrapped, Bilhete Diário, Céu Astronómico + Lua, Batimento,
+   Raspadinhas Douradas, P.S. em Tinta Invisível e Ponte WhatsApp
+   ========================================================================== */
+
+@property --ps-inner {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --ps-outer {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.section-compact {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.segmented.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.segmented.is-two .segmented-indicator {
+  width: calc((100% - 8px) / 2);
+}
+
+/* Gatilho e Modal Stories "O Nosso Wrapped" (#3) */
+.wrapped-cta-wrap {
+  margin-top: 1.35rem;
+  display: flex;
+  justify-content: center;
+}
+
+.wrapped-trigger-btn {
+  gap: 0.5rem;
+  border-color: rgba(229, 180, 116, 0.42);
+  color: var(--accent);
+  background-color: rgba(229, 180, 116, 0.08);
+}
+
+.wrapped-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  background: radial-gradient(circle at 50% 30%, #172238 0%, #07090E 76%);
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 260ms var(--ease-out), visibility 0s 260ms;
+}
+
+.wrapped-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 260ms var(--ease-out), visibility 0s 0s;
+}
+
+.wrapped-shell {
+  width: 100%;
+  max-width: 460px;
+  height: 100dvh;
+  padding: calc(1rem + env(safe-area-inset-top)) 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.wrapped-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.wrapped-bars {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.wrapped-bar {
+  height: 3px;
+  border-radius: 999px;
+  background-color: rgba(245, 242, 235, 0.2);
+  overflow: hidden;
+}
+
+.wrapped-bar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.wrapped-close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background-color: rgba(16, 20, 31, 0.7);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+}
+
+.wrapped-slide-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wrapped-slide {
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+  animation: paperUnfold 360ms var(--ease-out);
+}
+
+.wrapped-kicker {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.wrapped-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 8.8vw, 3rem);
+  font-weight: 500;
+  line-height: 1.08;
+  color: var(--text);
+}
+
+.wrapped-lead {
+  color: var(--text-muted);
+  max-width: 36ch;
+  line-height: 1.6;
+}
+
+.wrapped-lead strong {
+  color: var(--text);
+}
+
+.wrapped-chips {
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.wrapped-chip {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 180, 116, 0.38);
+  background-color: rgba(229, 180, 116, 0.1);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.wrapped-quote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 6.5vw, 2.3rem);
+  font-style: italic;
+  line-height: 1.28;
+  color: var(--text);
+}
+
+.wrapped-summary-card {
+  width: 100%;
+  padding: 1.65rem 1.35rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(229, 180, 116, 0.45);
+  background: linear-gradient(160deg, rgba(22, 29, 46, 0.92) 0%, rgba(10, 13, 20, 0.96) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.5);
+}
+
+.wrapped-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.wrapped-mini-stats div {
+  padding: 0.75rem 0.4rem;
+  border-radius: var(--radius-md);
+  background-color: rgba(7, 9, 14, 0.6);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.wrapped-mini-stats strong {
+  font-size: 1.35rem;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.wrapped-mini-stats span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.wrapped-wish {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.wrapped-save-btn {
+  width: 100%;
+}
+
+.wrapped-nav {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.wrapped-nav > * {
+  flex: 1;
+}
+
+.wrapped-nav button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Frasco de Bilhetes Diários (#7) */
+.daily-note-card {
+  padding: 1.35rem 1.3rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(229, 180, 116, 0.32);
+  background: linear-gradient(150deg, rgba(229, 180, 116, 0.09) 0%, rgba(16, 20, 31, 0.94) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.daily-note-card.is-flipping {
+  animation: editorViewIn 260ms var(--ease-out);
+}
+
+.daily-note-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.daily-note-badge {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.daily-note-btn {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+
+.daily-note-btn:active,
+.daily-note-btn:hover {
+  color: var(--accent);
+  border-color: rgba(229, 180, 116, 0.5);
+}
+
+.daily-note-text {
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-style: italic;
+  line-height: 1.34;
+  color: var(--text);
+}
+
+/* O Céu Real da Nossa Noite + Fase da Lua (#4) */
+.nightsky-card {
+  margin-top: 1.25rem;
+  padding: 1.35rem 1.2rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.nightsky-dome-wrap {
+  width: 100%;
+  max-width: 290px;
+}
+
+#nightsky-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sky-star-label {
+  fill: rgba(245, 242, 235, 0.68);
+  font-size: 8.5px;
+  font-family: var(--font-body);
+}
+
+.sky-cardinal {
+  fill: rgba(229, 180, 116, 0.72);
+  font-size: 9.5px;
+  font-weight: 600;
+  font-family: var(--font-body);
+}
+
+.nightsky-info {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.nightsky-meta {
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+.nightsky-title {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.nightsky-moon-row {
+  margin: 0.25rem 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-md);
+  background-color: rgba(7, 9, 14, 0.55);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.nightsky-moon-name {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+
+.nightsky-moon-illum {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.nightsky-caption {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* Toque de Batimento Cardíaco (#9) */
+.heartbeat-stage {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.heartbeat-btn {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.heartbeat-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.heartbeat-ring-track {
+  fill: rgba(16, 20, 31, 0.85);
+  stroke: rgba(245, 242, 235, 0.14);
+  stroke-width: 3;
+}
+
+.heartbeat-ring-progress {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 90ms linear;
+}
+
+.heartbeat-pulse-aura {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(229, 180, 116, 0.28) 0%, rgba(229, 180, 116, 0) 72%);
+  opacity: 0.35;
+  transform: scale(0.85);
+  pointer-events: none;
+}
+
+.heartbeat-core-icon {
+  position: relative;
+  z-index: 2;
+  transition: transform 180ms var(--ease-spring);
+}
+
+.heartbeat-stage.is-beat .heartbeat-core-icon {
+  animation: holdLubDub 560ms ease-out;
+}
+
+.heartbeat-stage.is-beat .heartbeat-pulse-aura {
+  animation: auraPulse 620ms ease-out;
+}
+
+@keyframes holdLubDub {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.24); }
+  36% { transform: scale(1.04); }
+  54% { transform: scale(1.18); }
+}
+
+@keyframes auraPulse {
+  0% { opacity: 0.9; transform: scale(0.8); }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+
+.heartbeat-status {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.heartbeat-stage.is-unlocked .heartbeat-status {
+  color: var(--accent);
+}
+
+/* Raspadinhas Douradas (#1) */
+.scratch-grid {
+  margin-top: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.scratch-card {
+  position: relative;
+  width: 100%;
+  min-height: 178px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid rgba(229, 180, 116, 0.35);
+  background: linear-gradient(150deg, #161D2E 0%, #0E131F 100%);
+  text-align: left;
+}
+
+.scratch-prize {
+  padding: 1.3rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.scratch-cat {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.scratch-title {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.scratch-detail {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.scratch-actions {
+  margin-top: 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms var(--ease-out);
+}
+
+.scratch-card.is-revealed .scratch-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.scratch-wa-btn {
+  text-decoration: none;
+  min-height: 38px;
+  padding: 0.45rem 0.95rem;
+}
+
+.scratch-recover-btn {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-decoration: underline;
+}
+
+.scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 380ms var(--ease-out);
+}
+
+.scratch-card.is-revealed .scratch-canvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scratch-a11y-btn {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 4;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background-color: #07090E;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scratch-a11y-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.scratch-card.is-revealed .scratch-a11y-btn {
+  display: none;
+}
+
+/* P.S. em Tinta Invisível à luz da vela (#2) */
+.letter-ps-wrap {
+  margin-top: 0.45rem;
+  padding-top: 1rem;
+  border-top: 1px dashed rgba(229, 180, 116, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.letter-ps-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.letter-ps-hint {
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+.letter-ps-toggle {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.letter-ps-box {
+  --ps-inner: 0px;
+  --ps-outer: 0px;
+  position: relative;
+  padding: 1rem 1.05rem;
+  border-radius: var(--radius-md);
+  background-color: rgba(7, 9, 14, 0.58);
+  border: 1px solid rgba(229, 180, 116, 0.22);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.letter-ps-box:hover,
+.letter-ps-box.is-active-touch {
+  --ps-inner: 68px;
+  --ps-outer: 132px;
+}
+
+.letter-ps-box.is-warmed {
+  touch-action: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  border-color: rgba(229, 180, 116, 0.48);
+  background-color: rgba(229, 180, 116, 0.08);
+}
+
+.letter-ps-base {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: rgba(245, 242, 235, 0.11);
+  filter: blur(3.5px);
+  transition: color 420ms var(--ease-out), filter 420ms var(--ease-out);
+}
+
+.letter-ps-box.is-warmed .letter-ps-base {
+  color: var(--accent);
+  filter: blur(0);
+}
+
+.letter-ps-glow {
+  position: absolute;
+  inset: 0;
+  padding: 1rem 1.05rem;
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: #F6D8A4;
+  pointer-events: none;
+  transition: --ps-inner 180ms ease-out, --ps-outer 180ms ease-out, opacity 280ms var(--ease-out);
+  -webkit-mask-image: radial-gradient(
+    circle at var(--candle-x, 50%) var(--candle-y, 50%),
+    black var(--ps-inner, 0px),
+    transparent var(--ps-outer, 0px)
+  );
+  mask-image: radial-gradient(
+    circle at var(--candle-x, 50%) var(--candle-y, 50%),
+    black var(--ps-inner, 0px),
+    transparent var(--ps-outer, 0px)
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.letter-ps-box.is-warmed .letter-ps-glow {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-ps-glow {
+    transition: none !important;
+  }
+}
+
+/* Botões WhatsApp na carta, cápsulas e vales (#8) */
+.letter-footer-actions {
+  margin-top: 0.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.letter-wa-btn,
+.modal-wa-btn,
+.vault-wa-btn {
+  text-decoration: none;
+  text-align: center;
+}
+
+.modal-wa-btn,
+.vault-wa-btn {
+  width: 100%;
+  margin-top: 0.35rem;
 }

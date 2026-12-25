@@ -464,6 +464,7 @@ body.is-edit-mode .chapter-card {
 /* Sub-separadores de texto com indicador deslizante */
 .editor-subtabs {
   position: relative;
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 4px;

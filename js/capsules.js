@@ -1,5 +1,5 @@
 import { getData } from './store.js';
-import { escapeHtml } from './utils.js';
+import { escapeHtml, buildWhatsAppUrl } from './utils.js';
 
 const OPENED_STORAGE_KEY = 'joao_amanda_opened_capsules_v1';
 
@@ -47,6 +47,7 @@ export function initCapsules() {
   const modalGreeting = document.getElementById('capsule-modal-greeting');
   const modalBody = document.getElementById('capsule-modal-body');
   const modalSignature = document.getElementById('capsule-modal-signature');
+  const modalWaBtn = document.getElementById('capsule-whatsapp-btn');
   const modalClose = document.getElementById('capsule-modal-close');
 
   if (!gridEl || !modal) {
@@ -143,6 +144,12 @@ export function initCapsules() {
     modalLabel.textContent = capsule.label || '';
     modalGreeting.textContent = capsule.greeting || '';
     modalSignature.textContent = capsule.signature || '';
+
+    if (modalWaBtn) {
+      const phone = getData().whatsapp?.phone || '';
+      const msg = `Amor, acabei de abrir a tua carta «${capsule.label}» no nosso site e quis mandar-te um beijo.`;
+      modalWaBtn.href = buildWhatsAppUrl(msg, phone);
+    }
 
     const paragraphs = String(capsule.body || '')
       .split(/\n\s*\n/)
