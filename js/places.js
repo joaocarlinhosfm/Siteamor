@@ -16,6 +16,7 @@ export const PORTUGAL_PRESETS = [
   { label: 'Viana do Castelo', x: 67, y: 62 },
   { label: 'Vidago / Chaves', x: 136, y: 66 },
   { label: 'Porto', x: 78, y: 104 },
+  { label: 'Arouca / Passadiços do Paiva', x: 103, y: 119 },
   { label: 'Douro / Peso da Régua', x: 126, y: 98 },
   { label: 'Bragança', x: 180, y: 53 },
   { label: 'Aveiro', x: 77, y: 144 },

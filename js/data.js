@@ -76,6 +76,18 @@ export const HISTORIA_DATA = {
       gradient: 'linear-gradient(140deg, #272238 0%, #101522 100%)'
     },
     {
+      id: 'girassois',
+      date: '10 de julho de 2026',
+      location: 'Praia da Arda, Viana do Castelo',
+      title: 'Entre o mar e um campo de girassóis',
+      excerpt: 'Cores de verão junto à Praia da Arda e o teu sorriso no meio dos girassóis.',
+      body: 'Junto à Praia da Arda, em Viana do Castelo, fomos visitar o campo de girassóis. Entre a brisa do Atlântico e aquele mar amarelo virado para o sol, a melhor vista do dia continuou a ser a tua felicidade.',
+      photoUrl: '',
+      photoPosition: 'center',
+      photos: [],
+      gradient: 'linear-gradient(140deg, #3D3118 0%, #121824 100%)'
+    },
+    {
       id: 'freixo',
       date: '2 de agosto de 2026',
       location: 'Pestana Palácio do Freixo, Porto',
@@ -86,6 +98,18 @@ export const HISTORIA_DATA = {
       photoPosition: 'center',
       photos: [],
       gradient: 'linear-gradient(140deg, #3B281B 0%, #131624 100%)'
+    },
+    {
+      id: 'ponte516',
+      date: '31 de agosto de 2026',
+      location: 'Ponte 516 & Passadiços do Paiva',
+      title: 'Um sonho teu lá no alto',
+      excerpt: 'A travessia da Ponte 516 lado a lado, a cumprir um desejo que guardavas contigo.',
+      body: 'Atravessar a Ponte 516 nos Passadiços do Paiva era um sonho teu — e poder vivê-lo contigo tornou cada passo inesquecível. Lá em cima, com o Paiva lá em baixo e o teu sorriso de conquista, percebi mais uma vez como adoro realizar sonhos ao teu lado.',
+      photoUrl: '',
+      photoPosition: 'center',
+      photos: [],
+      gradient: 'linear-gradient(140deg, #1E2E36 0%, #101520 100%)'
     },
     {
       id: 'campo',
@@ -125,6 +149,15 @@ export const HISTORIA_DATA = {
       chapterId: 'penha'
     },
     {
+      id: 'lugar-viana',
+      name: 'Praia da Arda, Viana do Castelo',
+      date: '10 de julho de 2026',
+      x: 65,
+      y: 56,
+      note: 'Junto à Praia da Arda, onde fomos visitar o campo de girassóis num dia cheio de cor.',
+      chapterId: 'girassois'
+    },
+    {
       id: 'lugar-freixo',
       name: 'Palácio do Freixo, Porto',
       date: '2 de agosto de 2026',
@@ -132,6 +165,15 @@ export const HISTORIA_DATA = {
       y: 105,
       note: 'A nossa noite mágica a assistir ao concerto Candlelight: Disney Princess no Pestana Palácio do Freixo.',
       chapterId: 'freixo'
+    },
+    {
+      id: 'lugar-paiva',
+      name: 'Ponte 516, Passadiços do Paiva',
+      date: '31 de agosto de 2026',
+      x: 103,
+      y: 119,
+      note: 'A travessia da Ponte 516 nos Passadiços do Paiva — um sonho teu cumprido lado a lado.',
+      chapterId: 'ponte516'
     },
     {
       id: 'lugar-campo',
@@ -171,6 +213,12 @@ export const HISTORIA_DATA = {
       title: 'Ouvir um concerto inteiro à luz das velas lado a lado',
       done: true,
       note: '2 de agosto de 2026 — Candlelight: Disney Princess no Pestana Palácio do Freixo.'
+    },
+    {
+      id: 'sonho-ponte516',
+      title: 'Atravessar a Ponte 516 nos Passadiços do Paiva',
+      done: true,
+      note: '31 de agosto de 2026 — um grande sonho teu que cumprimos juntos lá no alto.'
     },
     {
       id: 'sonho-bungalow',
