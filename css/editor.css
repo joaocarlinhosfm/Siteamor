@@ -1,0 +1,298 @@
+/* Indicadores visuais subtis quando em modo de edição */
+body.is-edit-mode .chapter-card {
+  border-color: rgba(229, 180, 116, 0.38);
+}
+
+.chapter-edit-hint {
+  position: absolute;
+  top: 0.95rem;
+  right: 0.95rem;
+  z-index: 3;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background-color: rgba(7, 9, 14, 0.82);
+  border: 1px solid rgba(229, 180, 116, 0.45);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+/* Barra inferior flutuante do módulo de edição */
+.editor-dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(0.85rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 1100;
+  width: calc(100% - 1.5rem);
+  max-width: 500px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background-color: rgba(16, 20, 31, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(229, 180, 116, 0.34);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+}
+
+.editor-dock-btn {
+  min-height: 44px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.editor-dock-btn.is-active,
+.editor-dock-btn:active {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.editor-dock-btn.is-accent {
+  background-color: var(--accent);
+  color: #0B0D12;
+  font-weight: 600;
+}
+
+/* Gaveta principal do editor */
+.editor-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.editor-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(4, 6, 10, 0.8);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.editor-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 540px;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  animation: sheetUp 220ms var(--ease-out);
+}
+
+.editor-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.editor-sheet-title {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.editor-sheet-body {
+  padding: 1.15rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Lista de painéis dentro do editor */
+.editor-panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.editor-panel-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.editor-panel-info {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+
+.editor-panel-name {
+  display: block;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editor-panel-meta {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editor-panel-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.editor-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  font-size: var(--text-sm);
+  transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.editor-icon-btn:active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Campos de formulário do editor */
+.editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.editor-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.editor-input,
+.editor-textarea,
+.editor-select {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: var(--text-body);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.editor-input:focus,
+.editor-textarea:focus,
+.editor-select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.editor-textarea {
+  min-height: 104px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.editor-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.editor-photo-preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-size: cover;
+  background-position: center;
+}
+
+.editor-file-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.editor-actions > * {
+  flex: 1;
+}
+
+.editor-subtabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 4px;
+  border-radius: 999px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.editor-subtab {
+  min-height: 36px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.editor-subtab.is-active {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.editor-note {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.editor-toast {
+  position: fixed;
+  top: calc(4.2rem + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1800;
+  padding: 0.65rem 1.15rem;
+  border-radius: 999px;
+  background-color: var(--surface-elevated);
+  border: 1px solid rgba(229, 180, 116, 0.45);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}

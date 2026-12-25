@@ -1,0 +1,72 @@
+import { getData, subscribe } from './store.js';
+import { initAccessGate } from './access.js';
+import { initAudio } from './audio.js';
+import { initGate } from './gate.js';
+import { initStarfield } from './starfield.js';
+import { initCounter } from './counter.js';
+import { initTimeline } from './timeline.js';
+import { initConstellation } from './constellation.js';
+import { initLetterAndVault } from './letter.js';
+
+function applyHeroContent() {
+  const { hero } = getData();
+  document.getElementById('hero-title').textContent = hero.title;
+  document.getElementById('hero-subtitle').textContent = hero.subtitle;
+  document.getElementById('hero-cta').textContent = hero.cta;
+
+  const heroPhoto = document.getElementById('hero-photo');
+  if (hero.photoUrl) {
+    heroPhoto.style.backgroundImage = `url('${hero.photoUrl}')`;
+    heroPhoto.style.backgroundPosition = hero.photoPosition || 'center';
+    heroPhoto.classList.add('has-photo');
+  } else {
+    heroPhoto.style.backgroundImage = '';
+    heroPhoto.classList.remove('has-photo');
+  }
+}
+
+function initHeaderScroll() {
+  const header = document.getElementById('site-header');
+  const update = () => header.classList.toggle('is-scrolled', window.scrollY > 28);
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyHeroContent();
+  initHeaderScroll();
+
+  const audio = initAudio();
+  const gate = initGate({
+    onUnlock: () => {
+      audio.startMusic();
+    }
+  });
+
+  initStarfield();
+  const counter = initCounter();
+  const timeline = initTimeline();
+  const constellation = initConstellation();
+  const letter = initLetterAndVault();
+
+  subscribe(() => {
+    applyHeroContent();
+    audio.refresh();
+    gate.refresh();
+    counter.refresh();
+    timeline.refresh();
+    constellation.refresh();
+    letter.refresh();
+  });
+
+  initAccessGate({
+    onNormalAccess: () => {
+      gate.show();
+    },
+    onEditAccess: async () => {
+      gate.hideImmediate();
+      const { initEditor } = await import('./editor.js');
+      initEditor({ timeline });
+    }
+  });
+});

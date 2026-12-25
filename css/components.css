@@ -1,0 +1,524 @@
+/* Botões */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.8rem 1.65rem;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: #0B0D12;
+  font-weight: 600;
+  font-size: var(--text-body);
+  text-decoration: none;
+  transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.btn-ghost:active {
+  border-color: var(--accent);
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 122, 122, 0.35);
+  background-color: rgba(229, 122, 122, 0.1);
+  color: var(--danger);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+/* Revelação fluída no scroll */
+.reveal-text {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 540ms var(--ease-out), transform 540ms var(--ease-out);
+}
+
+.reveal-text.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Seletor segmentado do contador */
+.segmented {
+  margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px;
+  border-radius: 999px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.segmented-btn {
+  min-height: 40px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.segmented-btn.is-active {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.counter-grid {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.counter-cell {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.1rem 0.65rem;
+  text-align: center;
+}
+
+.counter-value {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.counter-unit {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.counter-caption {
+  margin-top: 1rem;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Interlúdio poético sincronizado com scroll */
+.interlude {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+
+.interlude-text {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 6.8vw, 2.3rem);
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+}
+
+.interlude-word {
+  display: inline-block;
+  margin-right: 0.28em;
+  color: var(--text);
+  opacity: 0.16;
+  transform: translateY(4px);
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+
+.interlude-word.is-lit {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Cartazes / Painéis de capítulos */
+.chapters-list {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.chapter-card {
+  position: relative;
+  width: 100%;
+  min-height: 290px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.5rem;
+  background-color: var(--surface);
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+
+.chapter-card.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.chapter-card:active {
+  transform: scale(0.99);
+  border-color: rgba(229, 180, 116, 0.45);
+}
+
+.chapter-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+}
+
+.chapter-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(7, 9, 14, 0.12) 0%, rgba(7, 9, 14, 0.5) 48%, rgba(7, 9, 14, 0.92) 100%);
+}
+
+.chapter-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.chapter-meta {
+  font-size: var(--text-sm);
+  color: var(--accent);
+}
+
+.chapter-title {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 500;
+  line-height: 1.12;
+  color: var(--text);
+}
+
+.chapter-excerpt {
+  font-size: var(--text-body);
+  color: rgba(245, 242, 235, 0.86);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Constelação */
+.constellation-stage {
+  margin-top: 1.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: radial-gradient(circle at 50% 45%, #141C2E 0%, #0A0E17 100%);
+  padding: 0.75rem;
+}
+
+#constellation-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.star-line {
+  stroke: rgba(245, 242, 235, 0.14);
+  stroke-width: 1;
+  transition: stroke var(--duration-med) var(--ease-out);
+}
+
+.star-line.is-lit {
+  stroke: rgba(229, 180, 116, 0.55);
+}
+
+.star-node {
+  cursor: pointer;
+}
+
+.star-hit {
+  fill: transparent;
+}
+
+.star-halo {
+  fill: rgba(229, 180, 116, 0);
+  transition: fill var(--duration-med) var(--ease-out), r var(--duration-med) var(--ease-out);
+}
+
+.star-core {
+  fill: rgba(245, 242, 235, 0.45);
+  transition: fill var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+
+.star-node.is-lit .star-halo {
+  fill: rgba(229, 180, 116, 0.22);
+}
+
+.star-node.is-lit .star-core {
+  fill: var(--accent);
+}
+
+.reason-box {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.reason-progress {
+  font-size: var(--text-sm);
+  color: var(--accent);
+}
+
+.reason-text {
+  margin-top: 0.45rem;
+  color: var(--text);
+}
+
+.secret-unlocked {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(229, 180, 116, 0.45);
+  background-color: var(--accent-soft);
+}
+
+.secret-unlocked h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.secret-unlocked p {
+  margin-top: 0.45rem;
+  color: var(--text);
+}
+
+/* Envelope 3D e selo de cera realista */
+.envelope-stage {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.envelope {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1.45 / 1;
+  perspective: 1000px;
+}
+
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  background: linear-gradient(155deg, #1A2133 0%, #111623 100%);
+  border: 1px solid rgba(245, 242, 235, 0.14);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
+}
+
+.envelope-front {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(16, 20, 31, 0.95) 100%);
+  clip-path: polygon(0 18%, 50% 58%, 100% 18%, 100% 100%, 0 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60%;
+  background: linear-gradient(180deg, #212A40 0%, #161D2E 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform 680ms var(--ease-out);
+  z-index: 3;
+  border-top-left-radius: var(--radius-md);
+  border-top-right-radius: var(--radius-md);
+}
+
+.envelope.is-opening .envelope-flap {
+  transform: rotateX(175deg);
+  z-index: 1;
+}
+
+.wax-seal-btn {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  width: 96px;
+  height: 96px;
+  z-index: 4;
+  transition: transform var(--duration-fast) var(--ease-out), opacity 320ms var(--ease-out);
+}
+
+.wax-seal-btn:active {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+
+.wax-seal-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wax-crack {
+  stroke-dasharray: 110;
+  stroke-dashoffset: 110;
+  transition: stroke-dashoffset 220ms var(--ease-out);
+}
+
+.wax-seal-btn.is-cracked .wax-crack {
+  stroke-dashoffset: 0;
+}
+
+.wax-seal-btn.is-broken {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.seal-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.seal-particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #9E2434;
+  animation: particleBurst 460ms var(--ease-out) forwards;
+}
+
+@keyframes particleBurst {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.envelope-hint {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* Papel da carta aberta */
+.letter-paper {
+  margin-top: 1.75rem;
+  padding: 2rem 1.45rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #141926 0%, #0E121C 100%);
+  border: 1px solid rgba(229, 180, 116, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.letter-greeting {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.letter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.letter-paragraph {
+  color: var(--text);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+}
+
+.letter-paragraph.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.letter-signature {
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-style: italic;
+  color: var(--accent);
+}
+
+.letter-reseal {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+}
+
+/* Cofre */
+.vault-form {
+  display: flex;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.vault-input {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--text);
+  text-align: center;
+  letter-spacing: 0.28em;
+  font-variant-numeric: tabular-nums;
+}
+
+.vault-error {
+  min-height: 1.35rem;
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
