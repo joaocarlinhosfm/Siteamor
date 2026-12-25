@@ -60,6 +60,7 @@ export const HISTORIA_DATA = {
       body: 'Foi lá em cima, com a luz a cair sobre Guimarães, que percebi que não queria ir embora daquela tarde. Esse primeiro beijo ficou guardado como o verdadeiro prólogo da nossa história.',
       photoUrl: '',
       photoPosition: 'center',
+      photos: [],
       gradient: 'linear-gradient(140deg, #3A2520 0%, #171B2A 100%)'
     },
     {
@@ -71,6 +72,7 @@ export const HISTORIA_DATA = {
       body: 'Desde este dia, cada plano pequeno ou grande ganhou outra graça só por te incluir. Escolher-te foi a decisão mais fácil que alguma vez tomei.',
       photoUrl: '',
       photoPosition: 'center',
+      photos: [],
       gradient: 'linear-gradient(140deg, #272238 0%, #101522 100%)'
     },
     {
@@ -82,6 +84,7 @@ export const HISTORIA_DATA = {
       body: 'Guardar a tua cara a ouvir o concerto e aqueles dias tranquilos em Vidago lembra-me sempre de como é fácil ser feliz contigo sem precisar de grandes complicações.',
       photoUrl: '',
       photoPosition: 'center',
+      photos: [],
       gradient: 'linear-gradient(140deg, #1E2E36 0%, #101520 100%)'
     },
     {
@@ -93,6 +96,7 @@ export const HISTORIA_DATA = {
       body: 'Foi daqueles fins de semana em que o relógio parece parar. Só nós, o campo e a certeza de que qualquer sítio contigo sabe a férias.',
       photoUrl: '',
       photoPosition: 'center',
+      photos: [],
       gradient: 'linear-gradient(140deg, #213026 0%, #10161D 100%)'
     },
     {
@@ -104,7 +108,39 @@ export const HISTORIA_DATA = {
       body: 'Este cartão fica aberto de propósito. Quero continuar a enchê-lo de memórias novas, viagens improvisadas e tardes simples contigo.',
       photoUrl: '',
       photoPosition: 'center',
+      photos: [],
       gradient: 'linear-gradient(140deg, #2E261C 0%, #111520 100%)'
+    }
+  ],
+
+  // Mapa Noturno de Portugal (coordenadas num plano SVG 240x460)
+  places: [
+    {
+      id: 'lugar-penha',
+      name: 'Penha, Guimarães',
+      date: '15 de outubro de 2025',
+      x: 98,
+      y: 82,
+      note: 'Onde o pôr do sol e o nosso primeiro beijo mudaram o rumo de tudo.',
+      chapterId: 'penha'
+    },
+    {
+      id: 'lugar-vidago',
+      name: 'Vidago',
+      date: 'Agosto de 2026',
+      x: 136,
+      y: 66,
+      note: 'Dias lentos, água quente, música à luz das velas e descanso só para nós.',
+      chapterId: 'verao'
+    },
+    {
+      id: 'lugar-campo',
+      name: 'Refúgio no Campo',
+      date: 'Setembro de 2026',
+      x: 108,
+      y: 56,
+      note: 'O nosso bungalow longe da pressa, onde qualquer manhã simples soube a férias.',
+      chapterId: 'campo'
     }
   ],
 
@@ -128,6 +164,46 @@ export const HISTORIA_DATA = {
     body: 'Doze estrelas são poucas para tudo o que admiro em ti. Obrigado por iluminares a minha vida todos os dias, Amanda.'
   },
 
+  // Lista de Sonhos e Promessas a Dois
+  dreams: [
+    {
+      id: 'sonho-velas',
+      title: 'Ouvir um concerto inteiro à luz das velas lado a lado',
+      done: true,
+      note: 'Agosto de 2026 — e ainda hoje me lembro do brilho nos teus olhos.'
+    },
+    {
+      id: 'sonho-bungalow',
+      title: 'Fugir um fim de semana para um bungalow no meio da natureza',
+      done: true,
+      note: 'Setembro de 2026 — o nosso refúgio sem relógio.'
+    },
+    {
+      id: 'sonho-viagem',
+      title: 'Fazer a nossa primeira grande viagem de avião só os dois',
+      done: false,
+      note: 'Escolhemos o destino e vamos colecionar memórias novas.'
+    },
+    {
+      id: 'sonho-roadtrip',
+      title: 'Ir numa roadtrip pela costa sem horas marcadas e com a nossa música',
+      done: false,
+      note: 'Parar em todos os miradouros que nos apetecer.'
+    },
+    {
+      id: 'sonho-nascer-sol',
+      title: 'Ver o nascer do sol embrulhados numa manta junto ao mar',
+      done: false,
+      note: 'Com café quente e o mundo ainda em silêncio.'
+    },
+    {
+      id: 'sonho-casa',
+      title: 'Construir um canto nosso, com a nossa paz e a nossa cara',
+      done: false,
+      note: 'O melhor capítulo que ainda vamos escrever juntos.'
+    }
+  ],
+
   letter: {
     greeting: 'Minha Amanda,',
     paragraphs: [
@@ -135,12 +211,88 @@ export const HISTORIA_DATA = {
       'Desde 31 de outubro de 2025 que me ensinas o que é amar com calma, cumplicidade e verdade. Contigo até os dias mais cansativos ficam leves mal ouço a tua voz.',
       'Obrigado por cada sorriso, por cada conversa até tarde e por escolheres caminhar ao meu lado. Prometo continuar a cuidar de nós nos grandes dias e, sobretudo, nos pequenos.'
     ],
-    signature: 'Sempre teu, João'
+    signature: 'Sempre teu, João',
+    voiceUrl: '',
+    voiceLabel: 'Ouvir a minha voz'
   },
 
+  // Cartas "Abre Quando..." e Cápsulas do Tempo
+  capsules: [
+    {
+      id: 'cap-saudades',
+      type: 'mood',
+      unlockDate: '',
+      label: 'Abre quando tiveres saudades minhas',
+      tag: 'Para qualquer hora',
+      greeting: 'Meu amor,',
+      body: 'Se estás a abrir este envelope agora, queria só que soubesses que provavelmente também estou a pensar em ti neste exato momento.\n\nFecha os olhos por dois segundos e lembra-te do nosso abraço sem pressa. Falta sempre menos um bocadinho para estarmos juntos outra vez — e mal te vir, compenso cada minuto de saudade.',
+      signature: 'Um beijo apertado, João'
+    },
+    {
+      id: 'cap-cansada',
+      type: 'mood',
+      unlockDate: '',
+      label: 'Abre quando tiveres tido um dia cansativo',
+      tag: 'Respira fundo',
+      greeting: 'Minha Amanda,',
+      body: 'Nem todos os dias têm de correr na perfeição e não tens de carregar o mundo inteiro sozinha.\n\nOrgulho-me tanto da tua força e de tudo o que fazes, mesmo nos dias pesados. Hoje só tens uma missão: descansar, desligar a cabeça e deixar que eu cuide de ti. Estou sempre do teu lado.',
+      signature: 'O teu porto seguro, João'
+    },
+    {
+      id: 'cap-sorrir',
+      type: 'mood',
+      unlockDate: '',
+      label: 'Abre quando precisares de sorrir',
+      tag: 'Dose extra de carinho',
+      greeting: 'Sabias de uma coisa?',
+      body: 'Entre milhões de sítios e pessoas, a minha sorte grande foi aquele pôr do sol em Guimarães contigo.\n\nAdoro o teu riso quando uma piada parva nos apanha desprevenidos, a forma como os teus olhos brilham quando estás entusiasmada e a paz que me dás só por estares perto. Nunca te esqueças da mulher incrível que és.',
+      signature: 'Completamente apaixonado por ti, João'
+    },
+    {
+      id: 'cap-namorados',
+      type: 'date',
+      unlockDate: '2027-02-14',
+      label: 'Para o nosso Dia dos Namorados',
+      tag: 'Cápsula do Tempo',
+      greeting: 'Feliz Dia dos Namorados, meu amor,',
+      body: 'Deixei esta carta guardada com antecedência só para te lembrar que amar-te não é coisa de uma data no calendário — é a minha parte favorita de todos os dias.\n\nObrigado por seres minha namorada, minha melhor amiga e o meu lugar favorito.',
+      signature: 'Para sempre teu, João'
+    },
+    {
+      id: 'cap-aniversario-2',
+      type: 'date',
+      unlockDate: '2027-10-31',
+      label: 'Para os nossos 2 anos juntos',
+      tag: 'Cápsula do Tempo',
+      greeting: 'Dois anos de nós, Amanda,',
+      body: 'Se já chegámos a este dia e estás finalmente a quebrar este selo, olha para trás e vê tudo o que já construímos desde 31 de outubro de 2025.\n\nQue continuemos a colecionar viagens, concertos, fins de semana fora da rotina e uma vida inteira lado a lado.',
+      signature: 'Com todo o meu amor, João'
+    }
+  ],
+
   vault: {
-    code: '3110',
-    rewardTitle: 'Vale Surpresa Especial',
-    rewardBody: 'Este vale dá direito a um jantar ou passeio escolhido por ti, sem olhar para o relógio e com tudo tratado por mim. Só tens de me mostrar este ecrã e dizer quando.'
+    vouchers: [
+      {
+        id: 'vale-3110',
+        code: '3110',
+        hint: 'Dia e mês em que tudo começou oficialmente entre nós (DDMM).',
+        title: 'Vale Jantar ou Passeio Especial',
+        body: 'Este vale dá direito a um jantar ou passeio escolhido por ti, sem olhar para o relógio e com tudo tratado por mim. Só tens de me mostrar este ecrã e dizer quando.'
+      },
+      {
+        id: 'vale-1510',
+        code: '1510',
+        hint: 'Dia e mês daquele pôr do sol inesquecível na Penha, em Guimarães (DDMM).',
+        title: 'Vale Pôr do Sol & Tarde Sem Pressa',
+        body: 'Vale uma escapadinha ao final da tarde para vermos o pôr do sol juntos num sítio bonito, com a tua comida ou lanche favorito incluído.'
+      },
+      {
+        id: 'vale-2025',
+        code: '2025',
+        hint: 'O ano de 4 dígitos em que os meus dias passaram a ter o teu nome.',
+        title: 'Vale Noite de Cinema & Massagem',
+        body: 'Tu escolhes o filme (sem direito a protestos meus), as pipocas e ainda tens direito a massagem relaxante garantida.'
+      }
+    ]
   }
 };

@@ -5,8 +5,11 @@ import { initGate } from './gate.js';
 import { initStarfield } from './starfield.js';
 import { initCounter } from './counter.js';
 import { initTimeline } from './timeline.js';
+import { initPlaces } from './places.js';
 import { initConstellation } from './constellation.js';
+import { initDreams } from './dreams.js';
 import { initLetterAndVault } from './letter.js';
+import { initCapsules } from './capsules.js';
 import { safeCssUrl } from './utils.js';
 
 function applyHeroContent() {
@@ -56,8 +59,15 @@ document.addEventListener('DOMContentLoaded', () => {
   initStarfield();
   const counter = initCounter();
   const timeline = initTimeline();
+  const places = initPlaces({
+    onOpenChapter: (chapterId) => timeline.openChapterById(chapterId)
+  });
   const constellation = initConstellation();
-  const letter = initLetterAndVault();
+  const dreams = initDreams();
+  const letter = initLetterAndVault({ audio });
+  const capsules = initCapsules();
+
+  timeline.observeRevealElements();
 
   subscribe(() => {
     applyHeroContent();
@@ -65,8 +75,11 @@ document.addEventListener('DOMContentLoaded', () => {
     gate.refresh();
     counter.refresh();
     timeline.refresh();
+    places.refresh();
     constellation.refresh();
+    dreams.refresh();
     letter.refresh();
+    capsules.refresh();
   });
 
   initAccessGate({
@@ -77,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
       gate.hideImmediate();
       revealHero();
       const { initEditor } = await import('./editor.js');
-      initEditor({ timeline });
+      initEditor({ timeline, places, dreams, capsules });
     }
   });
 });

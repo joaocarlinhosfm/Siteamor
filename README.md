@@ -1,20 +1,22 @@
-# João & Amanda — Site Interativo (v4)
+# João & Amanda — Site Interativo (v5)
 
 Estrutura modular em HTML5, CSS3 e JavaScript (ES Modules) otimizada para telemóvel e publicada na **Vercel** (`https://siteamanda-pied.vercel.app`).
 
-## Códigos do ecrã inicial (`js/data.js`)
-- **Código normal (`3110`):** abre a pergunta *"Amanda, amas-me?"* (dupla confirmação) e inicia a música diretamente no gesto de toque (compatível com iOS Safari e Android).
-- **Código de edição (`9999`):** entra diretamente no **Módulo de Edição** (`js/editor.js`) para adicionar/reordenar painéis, pré-visualizar fotos de capa e capítulos, editar textos/códigos e exportar o novo `js/data.js`.
+## O que inclui a `v5`
+- **Abertura reservada (`3110`):** PIN animado, dupla confirmação romântica/irónica e arranque síncrono da música (compatível com iOS Safari e Android).
+- **Contador Vivo & Interlúdio Poético:** contagem exata desde `31 de outubro de 2025` (sem desvio de horário de verão) e texto iluminado palavra a palavra no scroll.
+- **Capítulos com Galeria Polaroid:** suporte a múltiplas fotografias deslizáveis (`scroll-snap`) com legendas individuais em cada capítulo.
+- **Mapa Noturno de Portugal:** contorno minimalista em SVG com pins dourados nos vossos lugares especiais e ligação direta aos capítulos.
+- **Constelação *"Porque te amo"*:** 12 estrelas interativas em SVG com mensagem secreta ao iluminar o céu completo.
+- **Sonhos a Dois (*"O que ainda vamos viver"*):** lista filtrável entre promessas futuras (*Prometido*) e memórias cumpridas (*Já vivemos*).
+- **Carta Selada a Cera 3D + Nota de Voz:** envelope 3D com selo quebrável e leitor de nota de voz opcional com redução suave do volume da música (*audio ducking*).
+- **Cartas *"Abre Quando..."* & Cápsulas do Tempo:** envelopes abertos por estado de espírito e cápsulas bloqueadas até uma data específica.
+- **Cofre Secreto Multi-Vales:** múltiplos códigos de 4 dígitos (`3110`, `1510`, `2025`, etc.) que desbloqueiam uma carteira de Vales Surpresa dourados.
 
-## Como publicar alterações feitas no telemóvel
-1. Entra no site com o código de edição (`9999`).
-2. Edita textos ou adiciona novos painéis e toca em **Guardar → Descarregar js/data.js**.
-3. Substitui `js/data.js` no repositório GitHub e faz commit/push para atualizar automaticamente na Vercel.
-
-## Música, ícones e fotos
-- Banda sonora principal em `assets/audio/musica.mp3`.
-- Favicon em `assets/favicon.svg` e imagem de partilha social (OpenGraph) em `assets/og-cover.png`.
-- Coloca fotografias em `assets/photos/` (opcional; também podes carregar e comprimir diretamente pela galeria no editor).
+## Modo de Edição no telemóvel (`9999`)
+1. Introduz `9999` no ecrã inicial.
+2. Usa a barra inferior (**História** · **Textos** · **Cofre** · **Guardar**) para gerir capítulos/fotos Polaroid, tocar no mapa para marcar novos lugares, atualizar sonhos, gravar nota de voz pelo microfone, criar novas cartas/cápsulas ou vales secretos.
+3. Toca em **Guardar → Descarregar js/data.js**, substitui `js/data.js` no repositório GitHub e faz `git push` para publicar na Vercel.
 
 ## Testar localmente
 ```bash

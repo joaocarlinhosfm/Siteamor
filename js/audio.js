@@ -16,6 +16,10 @@ export function initAudio() {
   let audioCtx = null;
   let fallbackGain = null;
 
+  let duckingActive = false;
+  let pausedForIosDucking = false;
+  let fadeRaf = 0;
+
   function syncSource() {
     const cfg = getData().audio;
     if (cfg.src && cfg.src !== currentSrc) {
@@ -29,6 +33,71 @@ export function initAudio() {
     toggleBtn.classList.toggle('is-playing', playing);
     toggleBtn.setAttribute('aria-pressed', String(playing));
     labelEl.textContent = playing ? 'A tocar' : 'Música';
+  }
+
+  function fadeHtmlAudioVolume(targetVol, durationMs = 300) {
+    if (fadeRaf) cancelAnimationFrame(fadeRaf);
+    const startVol = audio.volume;
+    try {
+      audio.volume = targetVol === 1 ? 0.99 : targetVol;
+      const supportsSoftwareVolume = Math.abs(audio.volume - (targetVol === 1 ? 0.99 : targetVol)) < 0.06;
+      audio.volume = startVol;
+
+      if (!supportsSoftwareVolume) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+
+    const startTime = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      try {
+        audio.volume = startVol + (targetVol - startVol) * t;
+      } catch {
+        // Ignora se volume for apenas de hardware
+      }
+      if (t < 1) {
+        fadeRaf = requestAnimationFrame(step);
+      } else {
+        fadeRaf = 0;
+      }
+    };
+    fadeRaf = requestAnimationFrame(step);
+    return true;
+  }
+
+  function setDucking(active) {
+    const nextState = Boolean(active);
+    if (nextState === duckingActive) return;
+    duckingActive = nextState;
+
+    if (usingFallback) {
+      if (audioCtx && fallbackGain && playing) {
+        fallbackGain.gain.setTargetAtTime(duckingActive ? 0.007 : 0.035, audioCtx.currentTime, 0.25);
+      }
+      return;
+    }
+
+    if (duckingActive) {
+      if (!playing) return;
+      const canFade = fadeHtmlAudioVolume(0.16, 300);
+      // Em iOS Safari o volume de HTMLAudioElement é controlado apenas por hardware: pausa suavemente enquanto a voz toca
+      if (!canFade) {
+        pausedForIosDucking = true;
+        audio.pause();
+      }
+    } else {
+      if (pausedForIosDucking) {
+        pausedForIosDucking = false;
+        if (playing) {
+          audio.play().catch(() => {});
+        }
+        return;
+      }
+      fadeHtmlAudioVolume(1, 360);
+    }
   }
 
   function applyStartTime() {
@@ -73,7 +142,7 @@ export function initAudio() {
       audioCtx.resume();
     }
 
-    fallbackGain.gain.setTargetAtTime(0.035, audioCtx.currentTime, 0.4);
+    fallbackGain.gain.setTargetAtTime(duckingActive ? 0.007 : 0.035, audioCtx.currentTime, 0.4);
     usingFallback = true;
     playing = true;
     syncUI();
@@ -90,7 +159,7 @@ export function initAudio() {
   async function startMusic() {
     syncSource();
     try {
-      audio.volume = 1;
+      audio.volume = duckingActive ? 0.16 : 1;
       applyStartTime();
       await audio.play();
       usingFallback = false;
@@ -117,6 +186,7 @@ export function initAudio() {
   }
 
   function pauseMusic() {
+    pausedForIosDucking = false;
     if (usingFallback) {
       stopFallbackAmbient();
       return;
@@ -136,5 +206,5 @@ export function initAudio() {
 
   syncSource();
   syncUI();
-  return { startMusic, pauseMusic, refresh: syncSource };
+  return { startMusic, pauseMusic, setDucking, refresh: syncSource };
 }

@@ -465,11 +465,12 @@ body.is-edit-mode .chapter-card {
 .editor-subtabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 4px;
   border-radius: 999px;
   background-color: var(--bg);
   border: 1px solid var(--border);
+  overflow: hidden;
 }
 
 .editor-subtabs-indicator {
@@ -538,4 +539,116 @@ body.is-edit-mode .chapter-card {
   visibility: visible;
   transform: translate3d(-50%, 0, 0) scale(1);
   transition: opacity 220ms var(--ease-out), transform 280ms var(--ease-spring), visibility 0s 0s;
+}
+
+/* ==========================================================================
+   v5: Sub-abas dinâmicas, Gestor Multi-Foto Polaroid, Seletor de Mapa por Toque
+   e Gravador de Nota de Voz no Editor
+   ========================================================================== */
+
+.editor-subtabs.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.editor-subtabs.is-two .editor-subtabs-indicator {
+  width: calc((100% - 8px) / 2);
+}
+
+.editor-icon-btn.is-checked {
+  border-color: rgba(229, 180, 116, 0.65);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.editor-url-add-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.editor-url-add-row .editor-input {
+  flex: 1;
+}
+
+.editor-gallery-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.editor-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+}
+
+.editor-photo-thumb {
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--border);
+}
+
+.editor-photo-fields {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.editor-input-sm,
+.editor-select-sm {
+  padding: 0.48rem 0.7rem;
+  font-size: var(--text-sm);
+}
+
+.editor-photo-subrow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.editor-photo-subrow .editor-select-sm {
+  flex: 1;
+}
+
+.editor-map-picker-wrap {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: radial-gradient(circle at 50% 35%, #131B2D 0%, #07090E 100%);
+  padding: 0.85rem;
+  display: flex;
+  justify-content: center;
+}
+
+.editor-map-picker {
+  width: 100%;
+  max-width: 165px;
+  height: auto;
+  display: block;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.editor-voice-box {
+  padding: 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: rgba(7, 9, 14, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.btn-ghost.is-recording {
+  border-color: var(--danger);
+  color: var(--danger);
+  background-color: rgba(229, 122, 122, 0.14);
 }
