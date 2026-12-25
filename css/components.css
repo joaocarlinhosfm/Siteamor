@@ -64,8 +64,9 @@
   transform: translateY(0);
 }
 
-/* Seletor segmentado do contador */
+/* Seletor segmentado com indicador deslizante (sliding pill) */
 .segmented {
+  position: relative;
   margin-top: 1.5rem;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -75,17 +76,32 @@
   border: 1px solid var(--border);
 }
 
+.segmented-indicator {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  border: 1px solid rgba(229, 180, 116, 0.25);
+  transform: translateX(calc(var(--tab-index, 0) * 100%));
+  transition: transform 320ms var(--ease-spring);
+  pointer-events: none;
+}
+
 .segmented-btn {
+  position: relative;
+  z-index: 1;
   min-height: 40px;
   border-radius: 999px;
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-muted);
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-fast) var(--ease-out);
 }
 
 .segmented-btn.is-active {
-  background-color: var(--accent-soft);
   color: var(--accent);
 }
 
@@ -102,6 +118,20 @@
   border-radius: var(--radius-md);
   padding: 1.1rem 0.65rem;
   text-align: center;
+  overflow: hidden;
+  animation: cellEnter 340ms var(--ease-spring) backwards;
+  animation-delay: calc(var(--cell-index, 0) * 45ms);
+}
+
+@keyframes cellEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .counter-value {
@@ -112,6 +142,15 @@
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   color: var(--text);
+}
+
+.counter-value.is-tick {
+  animation: digitTick 220ms var(--ease-out);
+}
+
+@keyframes digitTick {
+  0% { opacity: 0.45; transform: translateY(-6px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 .counter-unit {
@@ -126,6 +165,7 @@
   font-size: var(--text-sm);
   color: var(--text-muted);
   text-align: center;
+  transition: opacity 200ms var(--ease-out);
 }
 
 /* Interlúdio poético sincronizado com scroll */
@@ -155,7 +195,7 @@
   transform: translateY(0);
 }
 
-/* Cartazes / Painéis de capítulos */
+/* Cartazes / Painéis de capítulos com leve parallax */
 .chapters-list {
   margin-top: 1.75rem;
   display: flex;
@@ -193,10 +233,12 @@
 
 .chapter-bg {
   position: absolute;
-  inset: 0;
+  inset: -12% 0;
   background-size: cover;
   background-position: center;
   z-index: 0;
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+  will-change: transform;
 }
 
 .chapter-scrim {
@@ -236,7 +278,7 @@
   overflow: hidden;
 }
 
-/* Constelação */
+/* Constelação com linhas a desenhar + ripple + cintilação */
 .constellation-stage {
   margin-top: 1.5rem;
   border-radius: var(--radius-lg);
@@ -251,14 +293,21 @@
   display: block;
 }
 
-.star-line {
-  stroke: rgba(245, 242, 235, 0.14);
+.star-line-base {
+  stroke: rgba(245, 242, 235, 0.11);
   stroke-width: 1;
-  transition: stroke var(--duration-med) var(--ease-out);
 }
 
-.star-line.is-lit {
-  stroke: rgba(229, 180, 116, 0.55);
+.star-line-lit {
+  stroke: rgba(229, 180, 116, 0.72);
+  stroke-width: 1.3;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 520ms var(--ease-out);
+}
+
+.star-line-lit.is-lit {
+  stroke-dashoffset: 0;
 }
 
 .star-node {
@@ -269,22 +318,57 @@
   fill: transparent;
 }
 
+.star-ripple {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.star-node.is-rippling .star-ripple {
+  animation: starRipple 520ms var(--ease-out);
+}
+
+@keyframes starRipple {
+  0% { transform: scale(0.4); opacity: 0.85; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
 .star-halo {
   fill: rgba(229, 180, 116, 0);
-  transition: fill var(--duration-med) var(--ease-out), r var(--duration-med) var(--ease-out);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.5);
+  transition: fill 320ms var(--ease-out), transform 360ms var(--ease-spring);
 }
 
 .star-core {
-  fill: rgba(245, 242, 235, 0.45);
-  transition: fill var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  fill: rgba(245, 242, 235, 0.48);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 220ms var(--ease-out), transform 300ms var(--ease-spring);
+}
+
+.star-node:not(.is-lit) .star-core {
+  animation: starTwinkle 2.8s ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
 }
 
 .star-node.is-lit .star-halo {
-  fill: rgba(229, 180, 116, 0.22);
+  fill: rgba(229, 180, 116, 0.24);
+  transform: scale(1);
 }
 
 .star-node.is-lit .star-core {
   fill: var(--accent);
+  transform: scale(1.3);
 }
 
 .reason-box {
@@ -303,6 +387,14 @@
 .reason-text {
   margin-top: 0.45rem;
   color: var(--text);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+.reason-text.is-swapping {
+  opacity: 0;
+  transform: translateY(5px);
 }
 
 .secret-unlocked {
@@ -311,6 +403,12 @@
   border-radius: var(--radius-md);
   border: 1px solid rgba(229, 180, 116, 0.45);
   background-color: var(--accent-soft);
+  animation: secretReveal 420ms var(--ease-spring);
+}
+
+@keyframes secretReveal {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .secret-unlocked h3 {
@@ -325,13 +423,21 @@
   color: var(--text);
 }
 
-/* Envelope 3D e selo de cera realista */
+/* Envelope 3D, folha a deslizar para fora e selo de cera com brilho */
 .envelope-stage {
-  margin-top: 2rem;
+  margin-top: 2.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1.15rem;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
+}
+
+.envelope-stage.is-fading {
+  opacity: 0;
+  transform: translateY(-10px);
 }
 
 .envelope {
@@ -349,15 +455,57 @@
   background: linear-gradient(155deg, #1A2133 0%, #111623 100%);
   border: 1px solid rgba(245, 242, 235, 0.14);
   box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
+  z-index: 1;
+}
+
+/* Folha dobrada dentro do envelope que desliza para cima ao abrir */
+.envelope-slip {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: 10%;
+  height: 78%;
+  z-index: 2;
+  border-radius: 10px;
+  padding: 1.1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background: linear-gradient(180deg, #F5F2EB 0%, #E7DFCF 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  transform: translateY(0);
+  transition: transform 520ms var(--ease-spring);
+  pointer-events: none;
+}
+
+.envelope.is-letter-rising .envelope-slip {
+  transform: translateY(-56%);
+}
+
+.slip-line {
+  display: block;
+  height: 3px;
+  width: 100%;
+  border-radius: 999px;
+  background-color: rgba(16, 20, 31, 0.18);
+}
+
+.slip-line-short {
+  width: 42%;
+  background-color: rgba(143, 29, 44, 0.45);
+}
+
+.slip-line-mid {
+  width: 72%;
 }
 
 .envelope-front {
   position: absolute;
   inset: 0;
   border-radius: var(--radius-md);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(16, 20, 31, 0.95) 100%);
+  background: linear-gradient(180deg, rgba(30, 38, 56, 0.96) 0%, rgba(16, 20, 31, 0.98) 100%);
   clip-path: polygon(0 18%, 50% 58%, 100% 18%, 100% 100%, 0 100%);
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
 }
 
@@ -371,8 +519,8 @@
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: top center;
   transform: rotateX(0deg);
-  transition: transform 680ms var(--ease-out);
-  z-index: 3;
+  transition: transform 560ms var(--ease-out);
+  z-index: 4;
   border-top-left-radius: var(--radius-md);
   border-top-right-radius: var(--radius-md);
 }
@@ -389,8 +537,9 @@
   transform: translate(-50%, -50%);
   width: 96px;
   height: 96px;
-  z-index: 4;
-  transition: transform var(--duration-fast) var(--ease-out), opacity 320ms var(--ease-out);
+  z-index: 5;
+  overflow: visible;
+  transition: transform var(--duration-fast) var(--ease-out), opacity 300ms var(--ease-out);
 }
 
 .wax-seal-btn:active {
@@ -401,6 +550,32 @@
   width: 100%;
   height: 100%;
   display: block;
+}
+
+/* Reflexo suave que percorre o selo */
+.wax-sheen {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wax-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 65%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 225, 228, 0.28), transparent);
+  transform: rotate(22deg);
+  animation: waxSheenSweep 4.6s ease-in-out infinite;
+}
+
+@keyframes waxSheenSweep {
+  0%, 72%, 100% { left: -120%; }
+  88% { left: 140%; }
 }
 
 .wax-crack {
@@ -457,6 +632,12 @@
   display: flex;
   flex-direction: column;
   gap: 1.15rem;
+  animation: paperUnfold 440ms var(--ease-out);
+}
+
+@keyframes paperUnfold {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .letter-greeting {
@@ -490,6 +671,14 @@
   font-size: 1.5rem;
   font-style: italic;
   color: var(--accent);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 460ms var(--ease-out), transform 460ms var(--ease-out);
+}
+
+.letter-signature.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .letter-reseal {
@@ -497,7 +686,7 @@
   margin-top: 0.5rem;
 }
 
-/* Cofre */
+/* Cofre secreto + Vale Surpresa dourado */
 .vault-form {
   display: flex;
   gap: 0.65rem;
@@ -515,10 +704,71 @@
   text-align: center;
   letter-spacing: 0.28em;
   font-variant-numeric: tabular-nums;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.vault-input.is-shaking {
+  border-color: var(--danger);
+  animation: pinShake 340ms var(--ease-out);
 }
 
 .vault-error {
   min-height: 1.35rem;
   font-size: var(--text-sm);
   color: var(--danger);
+}
+
+.vault-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1.45rem 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(229, 180, 116, 0.55);
+  background: linear-gradient(145deg, rgba(229, 180, 116, 0.18) 0%, rgba(16, 20, 31, 0.92) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.vault-card.is-revealed {
+  animation: vaultCardPop 440ms var(--ease-spring);
+}
+
+@keyframes vaultCardPop {
+  from { opacity: 0; transform: translateY(16px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.vault-card .modal-title {
+  color: var(--accent);
+}
+
+.vault-card .modal-text {
+  color: var(--text);
+}
+
+.vault-card-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.vault-card-sheen::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -90%;
+  width: 55%;
+  height: 160%;
+  background: linear-gradient(90deg, transparent, rgba(245, 224, 185, 0.22), transparent);
+  transform: rotate(20deg);
+}
+
+.vault-card.is-revealed .vault-card-sheen::after {
+  animation: vaultShimmer 1.1s var(--ease-out) 200ms 1;
+}
+
+@keyframes vaultShimmer {
+  from { left: -90%; }
+  to { left: 150%; }
 }

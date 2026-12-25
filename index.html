@@ -28,9 +28,10 @@
   <section class="access-gate" id="access-gate" aria-modal="true" role="dialog" aria-labelledby="access-title">
     <div class="access-inner">
       <div class="gate-mark" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <svg class="lock-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path class="lock-shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/>
           <rect x="4" y="11" width="16" height="10" rx="2.5"/>
-          <path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>
+          <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none"/>
         </svg>
       </div>
       <h1 class="gate-title" id="access-title">Acesso reservado</h1>
@@ -70,9 +71,9 @@
 
   <!-- 0.5. Ecrã de confirmação romântica/irónica (100% opaco, apenas em modo normal) -->
   <section class="gate" id="gate" hidden aria-modal="true" role="dialog" aria-labelledby="gate-title">
-    <div class="gate-inner">
+    <div class="gate-inner" id="gate-inner">
       <div class="gate-mark" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <svg class="gate-heart-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <path d="M12 20.5s-7.5-4.7-9.4-9.1C1.1 7.8 3.3 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.8 1.5-1.7 3.1-2.8 5.2-2.8 3.5 0 5.7 3.3 4.2 6.9-1.9 4.4-9.4 9.1-9.4 9.1Z"/>
         </svg>
       </div>
@@ -81,6 +82,7 @@
       <div class="gate-actions" id="gate-actions">
         <button class="btn-primary gate-btn-yes" id="gate-yes" type="button">Sim</button>
         <button class="btn-ghost gate-btn-no" id="gate-no" type="button">Não</button>
+        <span class="gate-burst" id="gate-burst" aria-hidden="true"></span>
       </div>
       <p class="gate-hint" id="gate-hint" aria-live="polite"></p>
     </div>
@@ -90,11 +92,9 @@
   <header class="site-header" id="site-header">
     <button class="brand-btn" id="brand-trigger" type="button">João &amp; Amanda</button>
     <button class="audio-btn" id="audio-toggle" type="button" aria-label="Alternar música" aria-pressed="false">
-      <svg class="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-        <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
-        <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
-        <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
-      </svg>
+      <span class="icon-sound-on audio-eq" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
       <svg class="icon-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
         <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
         <path d="m22 9-6 6"/>
@@ -112,17 +112,18 @@
       <div class="hero-content">
         <h1 class="hero-title" id="hero-title">João &amp; Amanda</h1>
         <p class="hero-subtitle" id="hero-subtitle"></p>
-        <a class="btn-primary" href="#contador" id="hero-cta">Entrar na nossa história</a>
+        <a class="btn-primary hero-cta" href="#contador" id="hero-cta">Entrar na nossa história</a>
       </div>
     </section>
 
     <!-- 2. Contador vivo -->
     <section class="section" id="contador">
       <h2 class="reveal-text">Cada segundo desde 31 de outubro</h2>
-      <div class="segmented" role="tablist" aria-label="Modo do contador">
-        <button class="segmented-btn is-active" type="button" role="tab" aria-selected="true" data-mode="elapsed">Tempo juntos</button>
-        <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-mode="signals">Sinais</button>
-        <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-mode="next">Próximo 31 out</button>
+      <div class="segmented" id="counter-tabs" role="tablist" aria-label="Modo do contador" style="--tab-index: 0;">
+        <span class="segmented-indicator" aria-hidden="true"></span>
+        <button class="segmented-btn is-active" type="button" role="tab" aria-selected="true" data-mode="elapsed" data-index="0">Tempo juntos</button>
+        <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-mode="signals" data-index="1">Sinais</button>
+        <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-mode="next" data-index="2">Próximo 31 out</button>
       </div>
       <div class="counter-grid" id="counter-grid" aria-live="polite"></div>
       <p class="counter-caption" id="counter-caption"></p>
@@ -166,6 +167,12 @@
       <div class="envelope-stage" id="envelope-stage">
         <div class="envelope" id="envelope">
           <div class="envelope-back"></div>
+          <div class="envelope-slip" aria-hidden="true">
+            <span class="slip-line slip-line-short"></span>
+            <span class="slip-line"></span>
+            <span class="slip-line"></span>
+            <span class="slip-line slip-line-mid"></span>
+          </div>
           <div class="envelope-flap" id="envelope-flap"></div>
           <div class="envelope-front"></div>
 
@@ -199,6 +206,7 @@
               <text x="60" y="67" text-anchor="middle" fill="#D97C86" font-family="Cormorant Garamond, Georgia, serif" font-size="25" font-weight="600" letter-spacing="1.5" filter="url(#emboss)">J &amp; A</text>
               <path class="wax-crack" id="wax-crack" d="M48 24 L57 49 L52 64 L66 86 L62 103" fill="none" stroke="#240409" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
+            <span class="wax-sheen" aria-hidden="true"></span>
             <span class="seal-particles" id="seal-particles" aria-hidden="true"></span>
           </button>
         </div>
@@ -220,37 +228,38 @@
   </footer>
 
   <!-- Modal de capítulo -->
-  <div class="modal" id="chapter-modal" hidden role="dialog" aria-modal="true" aria-labelledby="chapter-modal-title">
+  <div class="modal" id="chapter-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="chapter-modal-title">
     <div class="modal-backdrop" data-close-modal="chapter-modal"></div>
     <div class="modal-sheet">
       <div class="modal-handle" aria-hidden="true"></div>
       <div class="modal-media" id="chapter-modal-media"></div>
       <div class="modal-body-wrap">
-        <p class="modal-meta" id="chapter-modal-meta"></p>
-        <h3 class="modal-title" id="chapter-modal-title"></h3>
-        <p class="modal-text" id="chapter-modal-body"></p>
-        <button class="btn-ghost modal-close-btn" id="chapter-modal-close" type="button">Fechar</button>
+        <p class="modal-meta modal-stagger" id="chapter-modal-meta"></p>
+        <h3 class="modal-title modal-stagger" id="chapter-modal-title"></h3>
+        <p class="modal-text modal-stagger" id="chapter-modal-body"></p>
+        <button class="btn-ghost modal-close-btn modal-stagger" id="chapter-modal-close" type="button">Fechar</button>
       </div>
     </div>
   </div>
 
   <!-- Modal do cofre secreto -->
-  <div class="modal" id="vault-modal" hidden role="dialog" aria-modal="true" aria-labelledby="vault-modal-title">
+  <div class="modal" id="vault-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title">
     <div class="modal-backdrop" data-close-modal="vault-modal"></div>
     <div class="modal-sheet">
       <div class="modal-handle" aria-hidden="true"></div>
       <div class="modal-body-wrap">
         <div id="vault-form-wrap">
-          <h3 class="modal-title" id="vault-modal-title">Código secreto</h3>
-          <p class="modal-text">Introduz o dia e o mês em que tudo começou oficialmente (4 dígitos).</p>
-          <form class="vault-form" id="vault-form">
+          <h3 class="modal-title modal-stagger" id="vault-modal-title">Código secreto</h3>
+          <p class="modal-text modal-stagger">Introduz o dia e o mês em que tudo começou oficialmente (4 dígitos).</p>
+          <form class="vault-form modal-stagger" id="vault-form">
             <input class="vault-input" id="vault-input" type="tel" inputmode="numeric" maxlength="4" placeholder="DDMM" autocomplete="off" aria-label="Código de 4 dígitos">
             <button class="btn-primary" type="submit">Desbloquear</button>
           </form>
           <p class="vault-error" id="vault-error" aria-live="polite"></p>
         </div>
 
-        <div id="vault-reward" hidden>
+        <div class="vault-card" id="vault-reward" hidden>
+          <span class="vault-card-sheen" aria-hidden="true"></span>
           <h3 class="modal-title" id="vault-reward-title"></h3>
           <p class="modal-text" id="vault-reward-body"></p>
         </div>

@@ -33,6 +33,8 @@ export function initConstellation() {
 
   let litSet = new Set();
   let lastActive = null;
+  let builtCount = -1;
+  let swapTimer = null;
 
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -49,7 +51,76 @@ export function initConstellation() {
     }
   }
 
-  function updateUI(activeIndex = lastActive) {
+  function setReasonText(nextText, animate = false) {
+    if (!animate || reasonEl.textContent === nextText) {
+      reasonEl.textContent = nextText;
+      return;
+    }
+
+    window.clearTimeout(swapTimer);
+    reasonEl.classList.add('is-swapping');
+    swapTimer = window.setTimeout(() => {
+      reasonEl.textContent = nextText;
+      reasonEl.classList.remove('is-swapping');
+    }, 160);
+  }
+
+  function buildSVG(total) {
+    const linesMarkup = CONNECTIONS.filter(([a, b]) => a < total && b < total)
+      .map(([a, b]) => {
+        const coords = `x1="${STAR_COORDS[a].x}" y1="${STAR_COORDS[a].y}" x2="${STAR_COORDS[b].x}" y2="${STAR_COORDS[b].y}"`;
+        return `
+          <line class="star-line-base" ${coords} />
+          <line class="star-line-lit" data-a="${a}" data-b="${b}" pathLength="100" ${coords} />
+        `;
+      })
+      .join('');
+
+    const starsMarkup = STAR_COORDS.slice(0, total)
+      .map((pt, idx) => {
+        const delay = ((idx % 5) * 0.45).toFixed(2);
+        return `
+          <g class="star-node" data-star-index="${idx}" style="--twinkle-delay: ${delay}s;" role="button" tabindex="0" aria-label="Estrela ${idx + 1}">
+            <circle class="star-hit" cx="${pt.x}" cy="${pt.y}" r="22" />
+            <circle class="star-ripple" cx="${pt.x}" cy="${pt.y}" r="9" />
+            <circle class="star-halo" cx="${pt.x}" cy="${pt.y}" r="12" />
+            <circle class="star-core" cx="${pt.x}" cy="${pt.y}" r="3.4" />
+          </g>
+        `;
+      })
+      .join('');
+
+    svg.innerHTML = linesMarkup + starsMarkup;
+    builtCount = total;
+  }
+
+  function syncSVGClasses(rippledIndex = null) {
+    const reasons = getData().reasons || [];
+    const total = Math.min(reasons.length, STAR_COORDS.length);
+
+    if (builtCount !== total) {
+      buildSVG(total);
+    }
+
+    svg.querySelectorAll('.star-line-lit').forEach((line) => {
+      const a = Number(line.dataset.a);
+      const b = Number(line.dataset.b);
+      line.classList.toggle('is-lit', litSet.has(a) && litSet.has(b));
+    });
+
+    svg.querySelectorAll('.star-node').forEach((node) => {
+      const idx = Number(node.dataset.starIndex);
+      node.classList.toggle('is-lit', litSet.has(idx));
+
+      if (idx === rippledIndex) {
+        node.classList.remove('is-rippling');
+        void node.getBoundingClientRect();
+        node.classList.add('is-rippling');
+      }
+    });
+  }
+
+  function updateUI(activeIndex = lastActive, animateReason = false) {
     const data = getData();
     const reasons = data.reasons || [];
     const total = Math.min(reasons.length, STAR_COORDS.length);
@@ -57,14 +128,13 @@ export function initConstellation() {
 
     progressEl.textContent = `${validLit.length} de ${total} estrelas acesas`;
 
+    let nextReason = 'Escolhe uma estrela acima para ler a primeira razão.';
     if (activeIndex !== null && activeIndex < total) {
-      reasonEl.textContent = reasons[activeIndex];
-    } else if (validLit.length === 0) {
-      reasonEl.textContent = 'Escolhe uma estrela acima para ler a primeira razão.';
-    } else {
-      const last = validLit[validLit.length - 1];
-      reasonEl.textContent = reasons[last];
+      nextReason = reasons[activeIndex];
+    } else if (validLit.length > 0) {
+      nextReason = reasons[validLit[validLit.length - 1]];
     }
+    setReasonText(nextReason, animateReason);
 
     if (total > 0 && validLit.length >= total) {
       secretTitle.textContent = data.constellationSecret.title;
@@ -75,39 +145,12 @@ export function initConstellation() {
     }
   }
 
-  function renderSVG() {
-    const reasons = getData().reasons || [];
-    const total = Math.min(reasons.length, STAR_COORDS.length);
-
-    const linesMarkup = CONNECTIONS.filter(([a, b]) => a < total && b < total)
-      .map(([a, b]) => {
-        const isLit = litSet.has(a) && litSet.has(b);
-        return `<line class="star-line ${isLit ? 'is-lit' : ''}" x1="${STAR_COORDS[a].x}" y1="${STAR_COORDS[a].y}" x2="${STAR_COORDS[b].x}" y2="${STAR_COORDS[b].y}" />`;
-      })
-      .join('');
-
-    const starsMarkup = STAR_COORDS.slice(0, total)
-      .map((pt, idx) => {
-        const isLit = litSet.has(idx);
-        return `
-          <g class="star-node ${isLit ? 'is-lit' : ''}" data-star-index="${idx}" role="button" tabindex="0" aria-label="Estrela ${idx + 1}">
-            <circle class="star-hit" cx="${pt.x}" cy="${pt.y}" r="22" />
-            <circle class="star-halo" cx="${pt.x}" cy="${pt.y}" r="${isLit ? 12 : 6}" />
-            <circle class="star-core" cx="${pt.x}" cy="${pt.y}" r="${isLit ? 4.4 : 3.2}" />
-          </g>
-        `;
-      })
-      .join('');
-
-    svg.innerHTML = linesMarkup + starsMarkup;
-  }
-
   function activateStar(index) {
     lastActive = index;
     litSet.add(index);
     saveState();
-    renderSVG();
-    updateUI(index);
+    syncSVGClasses(index);
+    updateUI(index, true);
   }
 
   svg.addEventListener('click', (e) => {
@@ -125,8 +168,8 @@ export function initConstellation() {
   });
 
   function refresh() {
-    renderSVG();
-    updateUI();
+    syncSVGClasses();
+    updateUI(lastActive, false);
   }
 
   refresh();

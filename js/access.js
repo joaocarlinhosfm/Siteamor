@@ -25,18 +25,28 @@ export function initAccessGate({ onNormalAccess, onEditAccess }) {
     });
   }
 
+  function triggerTapWave(btn) {
+    if (!btn) return;
+    btn.classList.remove('is-tapped');
+    void btn.offsetWidth;
+    btn.classList.add('is-tapped');
+  }
+
   function finishAccess(mode) {
     unlocked = true;
-    gateEl.classList.add('is-hidden');
-    window.setTimeout(() => {
-      gateEl.hidden = true;
-    }, 400);
+    gateEl.classList.add('is-unlocked');
 
-    if (mode === 'edit') {
-      if (typeof onEditAccess === 'function') onEditAccess();
-    } else {
-      if (typeof onNormalAccess === 'function') onNormalAccess();
-    }
+    window.setTimeout(() => {
+      gateEl.classList.add('is-hidden');
+      if (mode === 'edit') {
+        if (typeof onEditAccess === 'function') onEditAccess();
+      } else {
+        if (typeof onNormalAccess === 'function') onNormalAccess();
+      }
+      window.setTimeout(() => {
+        gateEl.hidden = true;
+      }, 420);
+    }, 420);
   }
 
   function validateCode() {
@@ -66,8 +76,9 @@ export function initAccessGate({ onNormalAccess, onEditAccess }) {
     }, 420);
   }
 
-  function pushDigit(digit) {
+  function pushDigit(digit, btn = null) {
     if (locked || unlocked || entered.length >= 4) return;
+    triggerTapWave(btn);
     errorEl.textContent = '';
     entered += digit;
     renderDots();
@@ -77,15 +88,17 @@ export function initAccessGate({ onNormalAccess, onEditAccess }) {
     }
   }
 
-  function backspace() {
+  function backspace(btn = null) {
     if (locked || unlocked || entered.length === 0) return;
+    triggerTapWave(btn);
     entered = entered.slice(0, -1);
     errorEl.textContent = '';
     renderDots();
   }
 
-  function clear() {
+  function clear(btn = null) {
     if (locked || unlocked) return;
+    triggerTapWave(btn);
     entered = '';
     errorEl.textContent = '';
     renderDots();
@@ -95,18 +108,19 @@ export function initAccessGate({ onNormalAccess, onEditAccess }) {
     const btn = e.target.closest('.pin-key');
     if (!btn) return;
     if (btn.dataset.key !== undefined) {
-      pushDigit(btn.dataset.key);
+      pushDigit(btn.dataset.key, btn);
     } else if (btn.dataset.action === 'backspace') {
-      backspace();
+      backspace(btn);
     } else if (btn.dataset.action === 'clear') {
-      clear();
+      clear(btn);
     }
   });
 
   window.addEventListener('keydown', (e) => {
     if (unlocked || gateEl.hidden) return;
     if (/^[0-9]$/.test(e.key)) {
-      pushDigit(e.key);
+      const btn = padEl.querySelector(`[data-key="${e.key}"]`);
+      pushDigit(e.key, btn);
     } else if (e.key === 'Backspace') {
       backspace();
     } else if (e.key === 'Escape') {

@@ -1,11 +1,14 @@
 import { getData } from './store.js';
 
 export function initCounter() {
+  const tabsWrap = document.getElementById('counter-tabs');
   const gridEl = document.getElementById('counter-grid');
   const captionEl = document.getElementById('counter-caption');
   const tabBtns = document.querySelectorAll('.segmented-btn');
 
   let mode = 'elapsed';
+  let renderedMode = null;
+  let cellRefs = [];
 
   function getElapsedBreakdown(now, startDate) {
     let years = now.getFullYear() - startDate.getFullYear();
@@ -46,18 +49,50 @@ export function initCounter() {
     };
   }
 
-  function renderCells(items, caption) {
-    gridEl.innerHTML = items
-      .map(
-        (item) => `
-          <div class="counter-cell">
-            <span class="counter-value">${item.value}</span>
-            <span class="counter-unit">${item.label}</span>
-          </div>
-        `
-      )
-      .join('');
-    captionEl.textContent = caption;
+  function buildCells(items) {
+    gridEl.innerHTML = '';
+    cellRefs = items.map((item, idx) => {
+      const cell = document.createElement('div');
+      cell.className = 'counter-cell';
+      cell.style.setProperty('--cell-index', String(idx));
+
+      const valueEl = document.createElement('span');
+      valueEl.className = 'counter-value';
+      valueEl.textContent = String(item.value);
+
+      const unitEl = document.createElement('span');
+      unitEl.className = 'counter-unit';
+      unitEl.textContent = item.label;
+
+      cell.append(valueEl, unitEl);
+      gridEl.appendChild(cell);
+      return { valueEl, unitEl };
+    });
+    renderedMode = mode;
+  }
+
+  function syncCells(items, caption) {
+    if (renderedMode !== mode || cellRefs.length !== items.length) {
+      buildCells(items);
+    } else {
+      items.forEach((item, idx) => {
+        const ref = cellRefs[idx];
+        const nextVal = String(item.value);
+        if (ref.valueEl.textContent !== nextVal) {
+          ref.valueEl.textContent = nextVal;
+          ref.valueEl.classList.remove('is-tick');
+          void ref.valueEl.offsetWidth;
+          ref.valueEl.classList.add('is-tick');
+        }
+        if (ref.unitEl.textContent !== item.label) {
+          ref.unitEl.textContent = item.label;
+        }
+      });
+    }
+
+    if (captionEl.textContent !== caption) {
+      captionEl.textContent = caption;
+    }
   }
 
   function update() {
@@ -66,7 +101,7 @@ export function initCounter() {
     const diff = getElapsedBreakdown(now, startDate);
 
     if (mode === 'elapsed') {
-      renderCells(
+      syncCells(
         [
           { value: diff.years, label: diff.years === 1 ? 'ano' : 'anos' },
           { value: diff.months, label: diff.months === 1 ? 'mês' : 'meses' },
@@ -85,7 +120,7 @@ export function initCounter() {
       const totalHours = Math.floor(diff.totalSec / 3600);
       const heartbeatsMillions = (((diff.totalSec / 60) * 72) / 1_000_000).toFixed(1);
 
-      renderCells(
+      syncCells(
         [
           { value: totalDays.toLocaleString('pt-PT'), label: 'pores do sol' },
           { value: totalHours.toLocaleString('pt-PT'), label: 'horas juntos' },
@@ -97,7 +132,7 @@ export function initCounter() {
     }
 
     const next = getNextAnniversary(now, startDate);
-    renderCells(
+    syncCells(
       [
         { value: next.days, label: 'dias' },
         { value: String(next.hours).padStart(2, '0'), label: 'horas' },
@@ -110,6 +145,9 @@ export function initCounter() {
   tabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       mode = btn.dataset.mode;
+      if (tabsWrap && btn.dataset.index !== undefined) {
+        tabsWrap.style.setProperty('--tab-index', btn.dataset.index);
+      }
       tabBtns.forEach((item) => {
         const active = item === btn;
         item.classList.toggle('is-active', active);

@@ -20,7 +20,9 @@ export function initTimeline() {
   const modalBody = document.getElementById('chapter-modal-body');
   const modalClose = document.getElementById('chapter-modal-close');
 
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let wordNodes = [];
+  let chapterCards = [];
   let editHandler = null;
 
   const observer = new IntersectionObserver(
@@ -70,8 +72,10 @@ export function initTimeline() {
       })
       .join('');
 
+    chapterCards = Array.from(chaptersList.querySelectorAll('.chapter-card'));
+
     if (!isEditing) {
-      chaptersList.querySelectorAll('.chapter-card').forEach((card) => observer.observe(card));
+      chapterCards.forEach((card) => observer.observe(card));
     }
   }
 
@@ -87,12 +91,14 @@ export function initTimeline() {
     modalTitle.textContent = chapter.title;
     modalBody.textContent = chapter.body;
 
-    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    modal.classList.add('is-open');
     document.body.classList.add('modal-open');
   }
 
   function closeChapter() {
-    modal.hidden = true;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('modal-open');
   }
 
@@ -112,7 +118,7 @@ export function initTimeline() {
   modalClose.addEventListener('click', closeChapter);
   modal.querySelector('.modal-backdrop').addEventListener('click', closeChapter);
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.hidden) closeChapter();
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeChapter();
   });
 
   document.querySelectorAll('.reveal-text').forEach((el) => observer.observe(el));
@@ -137,6 +143,16 @@ export function initTimeline() {
         node.classList.toggle('is-lit', index < litCount);
       });
 
+      if (!reducedMotion) {
+        chapterCards.forEach((card) => {
+          const cRect = card.getBoundingClientRect();
+          if (cRect.bottom < 0 || cRect.top > vh) return;
+          const centerDelta = (cRect.top + cRect.height * 0.5 - vh * 0.5) / vh;
+          const offset = Math.max(-18, Math.min(18, centerDelta * -26));
+          card.style.setProperty('--parallax-y', `${offset.toFixed(1)}px`);
+        });
+      }
+
       ticking = false;
     });
   }
@@ -155,8 +171,12 @@ export function initTimeline() {
   }
 
   refresh();
-  return { refresh, setEditHandler, openChapterById: (id) => {
-    const ch = getData().chapters.find((c) => c.id === id);
-    if (ch) openChapter(ch);
-  }};
+  return {
+    refresh,
+    setEditHandler,
+    openChapterById: (id) => {
+      const ch = getData().chapters.find((c) => c.id === id);
+      if (ch) openChapter(ch);
+    }
+  };
 }

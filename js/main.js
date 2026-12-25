@@ -32,6 +32,12 @@ function initHeaderScroll() {
   update();
 }
 
+function revealHero() {
+  requestAnimationFrame(() => {
+    document.body.classList.add('hero-revealed');
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   applyHeroContent();
   initHeaderScroll();
@@ -39,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const audio = initAudio();
   const gate = initGate({
     onUnlock: () => {
+      revealHero();
       audio.startMusic();
     }
   });
@@ -65,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     onEditAccess: async () => {
       gate.hideImmediate();
+      revealHero();
       const { initEditor } = await import('./editor.js');
       initEditor({ timeline });
     }
