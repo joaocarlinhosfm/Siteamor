@@ -15,8 +15,8 @@ export function initAccessGate({ onNormalAccess, onEditAccess }) {
 
   function renderMeta() {
     const { access } = getData();
-    titleEl.textContent = access.title || 'Acesso reservado';
-    subtitleEl.textContent = access.subtitle || 'Introduz o código de 4 dígitos para entrar.';
+    if (titleEl) titleEl.textContent = access.title || 'Acesso reservado';
+    if (subtitleEl) subtitleEl.textContent = access.subtitle || '';
   }
 
   function renderDots() {

@@ -1,5 +1,5 @@
 import { getData } from './store.js';
-import { escapeHtml } from './utils.js';
+import { escapeHtml, getUrlParam, setUrlParam, chevronRightSvg } from './utils.js';
 
 // Contorno minimalista fiel de Portugal Continental num plano viewBox="0 0 240 460"
 export const PORTUGAL_OUTLINE_PATH =
@@ -37,7 +37,7 @@ export function renderPortugalBaseMarkup() {
   return `
     <defs>
       <radialGradient id="ptNightGlow" cx="48%" cy="34%" r="65%">
-        <stop offset="0%" stop-color="rgba(229, 180, 116, 0.13)"/>
+        <stop offset="0%" stop-color="rgba(229, 180, 116, 0.12)"/>
         <stop offset="100%" stop-color="rgba(20, 28, 46, 0)"/>
       </radialGradient>
     </defs>
@@ -57,7 +57,7 @@ export function initPlaces({ onOpenChapter }) {
 
   if (!svg) return { refresh: () => {}, setEditHandler: () => {} };
 
-  let activeId = null;
+  let activeId = getUrlParam('lugar');
   let editHandler = null;
 
   function getActivePlace(places) {
@@ -86,7 +86,6 @@ export function initPlaces({ onOpenChapter }) {
         return `
           <g class="map-pin ${isCurrent ? 'is-active' : ''}" data-place-id="${escapeHtml(place.id)}" role="button" tabindex="0" aria-label="${escapeHtml(place.name || `Lugar ${idx + 1}`)}" aria-pressed="${isCurrent}">
             <circle class="map-pin-hit" cx="${x}" cy="${y}" r="20" />
-            <circle class="map-pin-pulse" cx="${x}" cy="${y}" r="11" />
             <circle class="map-pin-halo" cx="${x}" cy="${y}" r="8" />
             <circle class="map-pin-core" cx="${x}" cy="${y}" r="3.8" />
           </g>
@@ -112,14 +111,14 @@ export function initPlaces({ onOpenChapter }) {
 
   function renderDetailCard(place, chapters) {
     if (!place) {
-      metaEl.textContent = 'Mapa por estrear';
-      titleEl.textContent = 'Adiciona o primeiro lugar especial';
-      noteEl.textContent = 'Os pontos marcados no mapa aparecerão aqui.';
+      metaEl.textContent = '';
+      titleEl.textContent = 'Ainda sem lugares marcados';
+      noteEl.textContent = '';
       actionWrap.replaceChildren();
       return;
     }
 
-    metaEl.textContent = place.date || 'Memória guardada';
+    metaEl.textContent = place.date || '';
     titleEl.textContent = place.name;
     noteEl.textContent = place.note || '';
 
@@ -129,7 +128,7 @@ export function initPlaces({ onOpenChapter }) {
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'btn-ghost place-chapter-btn';
-      editBtn.textContent = 'Editar este lugar';
+      editBtn.textContent = 'Editar lugar';
       editBtn.addEventListener('click', () => editHandler(place.id));
       actionWrap.appendChild(editBtn);
       return;
@@ -141,7 +140,7 @@ export function initPlaces({ onOpenChapter }) {
         const openBtn = document.createElement('button');
         openBtn.type = 'button';
         openBtn.className = 'btn-ghost place-chapter-btn';
-        openBtn.textContent = `Abrir capítulo: ${linkedChapter.title}`;
+        openBtn.innerHTML = `<span>Ver capítulo: ${escapeHtml(linkedChapter.title)}</span>${chevronRightSvg()}`;
         openBtn.addEventListener('click', () => onOpenChapter(linkedChapter.id));
         actionWrap.appendChild(openBtn);
       }
@@ -151,6 +150,8 @@ export function initPlaces({ onOpenChapter }) {
   function selectPlace(id, animate = true) {
     if (!id) return;
     activeId = id;
+    const firstId = (getData().places || [])[0]?.id || '';
+    setUrlParam('lugar', id, firstId);
     render();
     if (animate && cardEl) {
       cardEl.classList.remove('is-switching');

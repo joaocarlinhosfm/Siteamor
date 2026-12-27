@@ -1,5 +1,5 @@
 import { getData } from './store.js';
-import { escapeHtml, buildWhatsAppUrl } from './utils.js';
+import { escapeHtml, buildWhatsAppUrl, whatsappIconSvg } from './utils.js';
 
 export function initScratchCards() {
   const gridEl = document.getElementById('scratch-grid');
@@ -7,11 +7,17 @@ export function initScratchCards() {
 
   let editHandler = null;
   const revealedSet = new Set();
+  let activeObservers = [];
+
+  function disconnectObservers() {
+    activeObservers.forEach((obs) => obs.disconnect());
+    activeObservers = [];
+  }
 
   function paintGoldFoil(canvas, categoryText) {
     const rect = canvas.getBoundingClientRect();
-    const width = Math.max(240, Math.round(rect.width || 300));
-    const height = Math.max(150, Math.round(rect.height || 176));
+    const width = Math.max(220, Math.round(rect.width || 300));
+    const height = Math.max(150, Math.round(rect.height || 184));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     canvas.width = Math.floor(width * dpr);
@@ -31,30 +37,20 @@ export function initScratchCards() {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
-    // Textura subtil de brilho metálico
-    ctx.fillStyle = 'rgba(255, 248, 232, 0.16)';
-    for (let i = 0; i < 42; i += 1) {
-      const sx = ((i * 73) % width);
-      const sy = ((i * 47) % height);
-      ctx.beginPath();
-      ctx.arc(sx, sy, (i % 3) * 0.7 + 0.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Moldura interior fina
-    ctx.strokeStyle = 'rgba(24, 16, 6, 0.28)';
+    // Moldura interior subtil
+    ctx.strokeStyle = 'rgba(24, 16, 6, 0.24)';
     ctx.lineWidth = 1;
-    ctx.strokeRect(10, 10, width - 20, height - 20);
+    ctx.strokeRect(12, 12, width - 24, height - 24);
 
-    // Etiqueta e instrução
-    ctx.fillStyle = 'rgba(22, 16, 8, 0.74)';
-    ctx.font = '600 11px "Plus Jakarta Sans", system-ui, sans-serif';
+    // Categoria e ação direta (sem caixa alta gritante)
+    ctx.fillStyle = 'rgba(20, 14, 6, 0.72)';
+    ctx.font = '500 12px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(String(categoryText || 'SURPRESA').toUpperCase(), width / 2, height / 2 - 14);
+    ctx.fillText(String(categoryText || 'Encontro surpresa'), width / 2, height / 2 - 12);
 
     ctx.fillStyle = '#140E06';
-    ctx.font = '600 19px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Raspa com o dedo para descobrir', width / 2, height / 2 + 12);
+    ctx.font = '600 20px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Raspa para descobrir', width / 2, height / 2 + 13);
 
     return { ctx, width, height };
   }
@@ -66,6 +62,7 @@ export function initScratchCards() {
     if (!canvas) return;
 
     let foil = paintGoldFoil(canvas, item.category);
+    let lastSizeKey = `${foil.width}x${foil.height}`;
     let drawing = false;
     let lastX = 0;
     let lastY = 0;
@@ -74,6 +71,29 @@ export function initScratchCards() {
 
     if (done) {
       cardEl.classList.add('is-revealed');
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!done && scratchedDist === 0 && canvas.isConnected) {
+          foil = paintGoldFoil(canvas, item.category);
+          lastSizeKey = `${foil.width}x${foil.height}`;
+        }
+      });
+    }
+
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => {
+        if (done || scratchedDist > 0 || !canvas.isConnected) return;
+        const rect = canvas.getBoundingClientRect();
+        const nextKey = `${Math.round(rect.width)}x${Math.round(rect.height)}`;
+        if (rect.width > 0 && nextKey !== lastSizeKey) {
+          foil = paintGoldFoil(canvas, item.category);
+          lastSizeKey = `${foil.width}x${foil.height}`;
+        }
+      });
+      ro.observe(cardEl);
+      activeObservers.push(ro);
     }
 
     function completeReveal() {
@@ -117,7 +137,7 @@ export function initScratchCards() {
       lastX = x;
       lastY = y;
 
-      const threshold = Math.max(360, (width * height) / 105);
+      const threshold = Math.max(340, (width * height) / 105);
       if (scratchedDist >= threshold) {
         completeReveal();
       }
@@ -156,11 +176,13 @@ export function initScratchCards() {
         revealedSet.delete(item.id);
         cardEl.classList.remove('is-revealed');
         foil = paintGoldFoil(canvas, item.category);
+        lastSizeKey = `${foil.width}x${foil.height}`;
       });
     }
   }
 
   function render() {
+    disconnectObservers();
     const data = getData();
     const cards = data.scratchCards || [];
     const phone = data.whatsapp?.phone || '';
@@ -172,7 +194,10 @@ export function initScratchCards() {
           (item) => `
             <button class="scratch-card is-edit-card" type="button" data-edit-scratch="${escapeHtml(item.id)}">
               <div class="scratch-prize">
-                <span class="scratch-cat">${escapeHtml(item.category || 'Encontro')} · Toca para editar</span>
+                <div class="scratch-cat-row">
+                  <span class="scratch-cat">${escapeHtml(item.category || 'Encontro')}</span>
+                  <span class="dream-edit-pill">Editar</span>
+                </div>
                 <h3 class="scratch-title">${escapeHtml(item.title)}</h3>
                 <p class="scratch-detail">${escapeHtml(item.detail)}</p>
               </div>
@@ -190,16 +215,19 @@ export function initScratchCards() {
         return `
           <article class="scratch-card" data-scratch-id="${escapeHtml(item.id)}">
             <div class="scratch-prize">
-              <span class="scratch-cat">${escapeHtml(item.category || 'Encontro Surpresa')}</span>
+              <span class="scratch-cat">${escapeHtml(item.category || 'Encontro surpresa')}</span>
               <h3 class="scratch-title">${escapeHtml(item.title)}</h3>
               <p class="scratch-detail">${escapeHtml(item.detail)}</p>
               <div class="scratch-actions">
-                <a class="btn-ghost scratch-wa-btn" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">Marcar no WhatsApp</a>
-                <button class="scratch-recover-btn" type="button" data-recover-scratch="${escapeHtml(item.id)}">Voltar a cobrir</button>
+                <a class="btn-ghost scratch-wa-btn" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">
+                  ${whatsappIconSvg()}
+                  <span>Marcar no WhatsApp</span>
+                </a>
+                <button class="scratch-recover-btn" type="button" data-recover-scratch="${escapeHtml(item.id)}">Cobrir</button>
               </div>
             </div>
             <canvas class="scratch-canvas" aria-hidden="true"></canvas>
-            <button class="scratch-a11y-btn" type="button">Revelar raspadinha: ${escapeHtml(item.title)}</button>
+            <button class="scratch-a11y-btn" type="button">Revelar: ${escapeHtml(item.title)}</button>
           </article>
         `;
       })

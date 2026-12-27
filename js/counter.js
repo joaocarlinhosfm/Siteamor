@@ -1,4 +1,5 @@
 import { getData } from './store.js';
+import { getUrlParam, setUrlParam } from './utils.js';
 
 const fullDateFormatter = new Intl.DateTimeFormat('pt-PT', {
   day: 'numeric',
@@ -16,18 +17,33 @@ const dayMonthShortFormatter = new Intl.DateTimeFormat('pt-PT', {
   month: 'short'
 });
 
+const VALID_MODES = ['elapsed', 'signals', 'next'];
+
 export function initCounter() {
   const sectionHeading = document.querySelector('#contador h2');
   const tabsWrap = document.getElementById('counter-tabs');
   const nextTabBtn = tabsWrap ? tabsWrap.querySelector('[data-mode="next"]') : null;
   const gridEl = document.getElementById('counter-grid');
   const captionEl = document.getElementById('counter-caption');
-  const tabBtns = document.querySelectorAll('.segmented-btn');
+  const tabBtns = tabsWrap ? Array.from(tabsWrap.querySelectorAll('.segmented-btn')) : [];
 
-  let mode = 'elapsed';
+  const initialParam = getUrlParam('contador');
+  let mode = VALID_MODES.includes(initialParam) ? initialParam : 'elapsed';
   let renderedMode = null;
   let cellRefs = [];
   let cachedStartRaw = '';
+
+  function syncActiveTabUI() {
+    const activeBtn = tabBtns.find((b) => b.dataset.mode === mode) || tabBtns[0];
+    if (tabsWrap && activeBtn && activeBtn.dataset.index !== undefined) {
+      tabsWrap.style.setProperty('--tab-index', activeBtn.dataset.index);
+    }
+    tabBtns.forEach((item) => {
+      const active = item === activeBtn;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-selected', String(active));
+    });
+  }
 
   function getElapsedBreakdown(now, startDate) {
     if (now <= startDate) {
@@ -121,10 +137,9 @@ export function initCounter() {
 
   function buildCells(items) {
     const nodes = [];
-    cellRefs = items.map((item, idx) => {
+    cellRefs = items.map((item) => {
       const cell = document.createElement('div');
       cell.className = 'counter-cell';
-      cell.style.setProperty('--cell-index', String(idx));
 
       const valueEl = document.createElement('span');
       valueEl.className = 'counter-value';
@@ -142,7 +157,7 @@ export function initCounter() {
     renderedMode = mode;
   }
 
-  function syncCells(items, caption) {
+  function syncCells(items, caption = '') {
     if (renderedMode !== mode || cellRefs.length !== items.length) {
       buildCells(items);
     } else {
@@ -151,9 +166,6 @@ export function initCounter() {
         const nextVal = String(item.value);
         if (ref.valueEl.textContent !== nextVal) {
           ref.valueEl.textContent = nextVal;
-          ref.valueEl.classList.remove('is-tick');
-          void ref.valueEl.offsetWidth;
-          ref.valueEl.classList.add('is-tick');
         }
         if (ref.unitEl.textContent !== item.label) {
           ref.unitEl.textContent = item.label;
@@ -161,8 +173,11 @@ export function initCounter() {
       });
     }
 
-    if (captionEl.textContent !== caption) {
-      captionEl.textContent = caption;
+    if (captionEl) {
+      captionEl.hidden = !caption;
+      if (captionEl.textContent !== caption) {
+        captionEl.textContent = caption;
+      }
     }
   }
 
@@ -175,20 +190,16 @@ export function initCounter() {
     const diff = getElapsedBreakdown(now, startDate);
 
     if (mode === 'elapsed') {
-      const formattedStart = Number.isNaN(startDate.getTime())
-        ? '31 de outubro de 2025'
-        : fullDateFormatter.format(startDate);
-
       syncCells(
         [
           { value: diff.years, label: diff.years === 1 ? 'ano' : 'anos' },
           { value: diff.months, label: diff.months === 1 ? 'mês' : 'meses' },
           { value: diff.days, label: diff.days === 1 ? 'dia' : 'dias' },
-          { value: String(diff.hours).padStart(2, '0'), label: 'horas' },
-          { value: String(diff.minutes).padStart(2, '0'), label: 'minutos' },
-          { value: String(diff.seconds).padStart(2, '0'), label: 'segundos' }
+          { value: diff.hours, label: diff.hours === 1 ? 'hora' : 'horas' },
+          { value: diff.minutes, label: diff.minutes === 1 ? 'minuto' : 'minutos' },
+          { value: diff.seconds, label: diff.seconds === 1 ? 'segundo' : 'segundos' }
         ],
-        `A contar sem pausa desde ${formattedStart}.`
+        ''
       );
       return;
     }
@@ -204,7 +215,7 @@ export function initCounter() {
           { value: totalHours.toLocaleString('pt-PT'), label: 'horas juntos' },
           { value: `${heartbeatsMillions}M`, label: 'batimentos' }
         ],
-        'Estimativa simbólica dos batimentos cardíacos desde o nosso dia.'
+        'Estimativa simbólica a 72 batimentos por minuto.'
       );
       return;
     }
@@ -217,28 +228,24 @@ export function initCounter() {
     syncCells(
       [
         { value: next.days, label: next.days === 1 ? 'dia' : 'dias' },
-        { value: String(next.hours).padStart(2, '0'), label: 'horas' },
-        { value: String(next.minutes).padStart(2, '0'), label: 'minutos' }
+        { value: next.hours, label: next.hours === 1 ? 'hora' : 'horas' },
+        { value: next.minutes, label: next.minutes === 1 ? 'minuto' : 'minutos' }
       ],
-      `Falta este tempo para celebrarmos ${formattedTarget}.`
+      `Contagem até ${formattedTarget}.`
     );
   }
 
   tabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (!btn.dataset.mode || btn.dataset.mode === mode) return;
       mode = btn.dataset.mode;
-      if (tabsWrap && btn.dataset.index !== undefined) {
-        tabsWrap.style.setProperty('--tab-index', btn.dataset.index);
-      }
-      tabBtns.forEach((item) => {
-        const active = item === btn;
-        item.classList.toggle('is-active', active);
-        item.setAttribute('aria-selected', String(active));
-      });
+      setUrlParam('contador', mode, 'elapsed');
+      syncActiveTabUI();
       update();
     });
   });
 
+  syncActiveTabUI();
   update();
   window.setInterval(update, 1000);
   return { refresh: update };

@@ -1,11 +1,17 @@
 import { getData } from './store.js';
-import { escapeHtml, buildWhatsAppUrl } from './utils.js';
+import { escapeHtml, buildWhatsAppUrl, chevronRightSvg } from './utils.js';
 
 const OPENED_STORAGE_KEY = 'joao_amanda_opened_capsules_v1';
 
 const unlockDateFormatter = new Intl.DateTimeFormat('pt-PT', {
   day: 'numeric',
   month: 'long',
+  year: 'numeric'
+});
+
+const shortDateFormatter = new Intl.DateTimeFormat('pt-PT', {
+  day: 'numeric',
+  month: 'short',
   year: 'numeric'
 });
 
@@ -22,19 +28,20 @@ export function parseLocalDate(yyyyMmDd) {
 
 export function getCapsuleLockState(capsule, now = new Date()) {
   if (capsule.type !== 'date' || !capsule.unlockDate) {
-    return { locked: false, daysLeft: 0, formattedDate: '' };
+    return { locked: false, daysLeft: 0, formattedDate: '', shortDate: '' };
   }
   const target = parseLocalDate(capsule.unlockDate);
   if (!target) {
-    return { locked: false, daysLeft: 0, formattedDate: '' };
+    return { locked: false, daysLeft: 0, formattedDate: '', shortDate: '' };
   }
   const formattedDate = unlockDateFormatter.format(target);
+  const shortDate = shortDateFormatter.format(target).replace('.', '');
   if (now >= target) {
-    return { locked: false, daysLeft: 0, formattedDate };
+    return { locked: false, daysLeft: 0, formattedDate, shortDate };
   }
   const diffMs = target.getTime() - now.getTime();
   const daysLeft = Math.max(1, Math.ceil(diffMs / 86400000));
-  return { locked: true, daysLeft, formattedDate };
+  return { locked: true, daysLeft, formattedDate, shortDate };
 }
 
 export function initCapsules() {
@@ -42,7 +49,6 @@ export function initCapsules() {
   const feedbackEl = document.getElementById('capsules-feedback');
 
   const modal = document.getElementById('capsule-modal');
-  const modalTag = document.getElementById('capsule-modal-tag');
   const modalLabel = document.getElementById('capsule-modal-label');
   const modalGreeting = document.getElementById('capsule-modal-greeting');
   const modalBody = document.getElementById('capsule-modal-body');
@@ -76,10 +82,9 @@ export function initCapsules() {
   function showLockFeedback(text) {
     if (!feedbackEl) return;
     feedbackEl.textContent = text;
-    feedbackEl.classList.add('is-visible');
     window.clearTimeout(feedbackTimer);
     feedbackTimer = window.setTimeout(() => {
-      feedbackEl.classList.remove('is-visible');
+      feedbackEl.textContent = '';
     }, 3400);
   }
 
@@ -93,27 +98,28 @@ export function initCapsules() {
         const lockState = getCapsuleLockState(capsule, now);
         const wasOpened = openedSet.has(capsule.id);
 
-        let statusText = 'Toca para abrir o selo';
+        let metaMarkup = '';
         if (lockState.locked) {
-          const dayLabel = lockState.daysLeft === 1 ? 'Falta 1 dia' : `Faltam ${lockState.daysLeft} dias`;
-          statusText = `${dayLabel} · Abre a ${lockState.formattedDate}`;
-        } else if (capsule.type === 'date' && lockState.formattedDate) {
-          statusText = wasOpened
-            ? `Desbloqueada (${lockState.formattedDate}) · Já lida`
-            : `Desbloqueada · Pronta a abrir`;
+          metaMarkup = `<span class="capsule-exception-badge">Abre a ${escapeHtml(lockState.shortDate)}</span>`;
         } else if (wasOpened) {
-          statusText = 'Já aberta · Toca para reler';
+          metaMarkup = `<span class="capsule-read-note">Lida</span>`;
         }
 
         const iconMarkup = lockState.locked
-          ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                <rect x="4" y="11" width="16" height="10" rx="2.5"/>
                <path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>
              </svg>`
-          : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
                <path d="m3.5 6.5 8.5 6 8.5-6"/>
              </svg>`;
+
+        const trailingCue = isEditing
+          ? '<span class="dream-edit-pill">Editar</span>'
+          : !lockState.locked
+            ? `<span class="card-chevron" aria-hidden="true">${chevronRightSvg()}</span>`
+            : '';
 
         return `
           <button
@@ -123,10 +129,10 @@ export function initCapsules() {
           >
             <span class="capsule-seal" aria-hidden="true">${iconMarkup}</span>
             <span class="capsule-info">
-              <span class="capsule-tag">${escapeHtml(capsule.tag || (capsule.type === 'date' ? 'Cápsula do Tempo' : 'Abre quando...'))}</span>
               <span class="capsule-title">${escapeHtml(capsule.label)}</span>
-              <span class="capsule-status">${escapeHtml(isEditing ? `${statusText} · Toca para editar` : statusText)}</span>
+              ${metaMarkup}
             </span>
+            ${trailingCue}
           </button>
         `;
       })
@@ -140,7 +146,6 @@ export function initCapsules() {
       render();
     }
 
-    modalTag.textContent = capsule.tag || (capsule.type === 'date' ? 'Cápsula do Tempo' : 'Abre quando...');
     modalLabel.textContent = capsule.label || '';
     modalGreeting.textContent = capsule.greeting || '';
     modalSignature.textContent = capsule.signature || '';
@@ -187,8 +192,8 @@ export function initCapsules() {
       card.classList.remove('is-shaking');
       void card.offsetWidth;
       card.classList.add('is-shaking');
-      const dayText = lockState.daysLeft === 1 ? 'falta apenas 1 dia' : `faltam ${lockState.daysLeft} dias`;
-      showLockFeedback(`Esta carta só pode ser aberta a ${lockState.formattedDate} (${dayText}).`);
+      const dayText = lockState.daysLeft === 1 ? 'falta 1 dia' : `faltam ${lockState.daysLeft} dias`;
+      showLockFeedback(`Disponível apenas a ${lockState.formattedDate} (${dayText}).`);
       return;
     }
 

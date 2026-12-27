@@ -104,8 +104,8 @@ function downloadStoryCardPng(stats) {
   // Topo
   ctx.fillStyle = '#E5B474';
   ctx.textAlign = 'center';
-  ctx.font = '600 26px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText(stats.badge.toUpperCase(), W / 2, 210);
+  ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText(stats.badge, W / 2, 210);
 
   ctx.fillStyle = '#F5F2EB';
   ctx.font = '600 104px "Cormorant Garamond", Georgia, serif';
@@ -147,7 +147,7 @@ function downloadStoryCardPng(stats) {
   });
 
   // Lugares visitados
-  const placeNames = stats.places.map((p) => p.name).join('  ·  ');
+  const placeNames = stats.places.map((p) => p.name).join(', ');
   ctx.fillStyle = '#9EA6B8';
   ctx.font = '400 26px "Plus Jakarta Sans", system-ui, sans-serif';
   const placeLines = wrapCanvasText(ctx, placeNames, W - 240).slice(0, 2);
@@ -157,8 +157,8 @@ function downloadStoryCardPng(stats) {
 
   // Desejo para o futuro
   ctx.fillStyle = '#E5B474';
-  ctx.font = '600 24px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('PARA OS PRÓXIMOS CAPÍTULOS', W / 2, 1410);
+  ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText('Para os próximos capítulos', W / 2, 1410);
 
   ctx.fillStyle = '#F5F2EB';
   ctx.font = 'italic 500 44px "Cormorant Garamond", Georgia, serif';

@@ -3,13 +3,17 @@ import {
   updateData,
   resetDraft,
   serializeDataJs,
-  isDraftStorageOverflow,
-  getDraftSizeKB
+  isDraftStorageOverflow
 } from './store.js';
 import { getChapterPhotos } from './timeline.js';
 import { PORTUGAL_PRESETS, renderPortugalBaseMarkup } from './places.js';
 import { getNormalizedVouchers } from './letter.js';
 import { escapeHtml as escapeAttr, safeCssUrl } from './utils.js';
+
+const ICON_UP = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>`;
+const ICON_DOWN = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+const ICON_CHECK = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+const ICON_REMOVE = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
 
 const GRADIENT_PRESETS = [
   { label: 'Pôr do sol quente', value: 'linear-gradient(140deg, #3A2520 0%, #171B2A 100%)' },
@@ -127,7 +131,7 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
       <button class="editor-dock-btn" type="button" data-sheet="story">História</button>
       <button class="editor-dock-btn" type="button" data-sheet="surprises">Surpresas</button>
       <button class="editor-dock-btn" type="button" data-sheet="texts">Textos</button>
-      <button class="editor-dock-btn is-accent" type="button" data-sheet="export">Guardar</button>
+      <button class="editor-dock-btn is-accent" type="button" data-sheet="export">Publicar</button>
     </nav>
 
     <div class="editor-modal" id="editor-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="editor-sheet-title">
@@ -182,7 +186,7 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
   function saveAndNotify(updater, successMessage = '') {
     const persisted = updateData(updater);
     if (!persisted) {
-      showToast('Limite do navegador atingido: descarrega o data.js antes de fechar a página.', 4500);
+      showToast('Armazenamento local cheio: transfere os dados antes de fechar a página.', 4500);
     } else if (successMessage) {
       showToast(successMessage);
     }
@@ -357,22 +361,24 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
       if (activeStoryTab === 'chapters') {
         const chapters = data.chapters || [];
         paneEl.innerHTML = `
-          <button class="btn-primary" id="ed-new-panel" type="button">+ Novo capítulo</button>
-          <p class="editor-note">Toca num capítulo para gerir textos e a galeria Polaroid de fotografias.</p>
+          <button class="btn-primary" id="ed-new-panel" type="button">Adicionar capítulo</button>
           <div class="editor-panel-list">
             ${chapters
               .map((ch, idx) => {
                 const photosCount = getChapterPhotos(ch).length;
-                const photoMeta = photosCount > 0 ? ` · ${photosCount} ${photosCount === 1 ? 'foto' : 'fotos'}` : '';
                 return `
-                  <div class="editor-panel-item ${itemStateClass(ch.id)}" style="--item-index: ${Math.min(idx, 8)};">
+                  <div class="editor-panel-item" style="--item-index: ${Math.min(idx, 8)};">
                     <button class="editor-panel-info" type="button" data-edit-item="${escapeAttr(ch.id)}">
                       <span class="editor-panel-name">${escapeAttr(ch.title || 'Sem título')}</span>
-                      <span class="editor-panel-meta">${escapeAttr(([ch.date, ch.location].filter(Boolean).join(' · ') || 'Sem data') + photoMeta)}</span>
+                      <span class="editor-panel-meta">
+                        ${ch.date ? `<span>${escapeAttr(ch.date)}</span>` : ''}
+                        ${ch.location ? `<span>${escapeAttr(ch.location)}</span>` : ''}
+                        ${photosCount > 0 ? `<span class="editor-meta-tag">${photosCount} ${photosCount === 1 ? 'foto' : 'fotos'}</span>` : ''}
+                      </span>
                     </button>
                     <div class="editor-panel-controls">
-                      <button class="editor-icon-btn" type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Mover para cima">↑</button>
-                      <button class="editor-icon-btn" type="button" data-move-down="${idx}" ${idx === chapters.length - 1 ? 'disabled' : ''} aria-label="Mover para baixo">↓</button>
+                      <button class="editor-icon-btn" type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Mover para cima">${ICON_UP}</button>
+                      <button class="editor-icon-btn" type="button" data-move-down="${idx}" ${idx === chapters.length - 1 ? 'disabled' : ''} aria-label="Mover para baixo">${ICON_DOWN}</button>
                     </div>
                   </div>
                 `;
@@ -388,20 +394,19 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
       } else if (activeStoryTab === 'places') {
         const placesList = data.places || [];
         paneEl.innerHTML = `
-          <button class="btn-primary" id="ed-new-place" type="button">+ Novo lugar no mapa</button>
-          <p class="editor-note">Marca os sítios especiais em Portugal onde já foram felizes.</p>
+          <button class="btn-primary" id="ed-new-place" type="button">Adicionar lugar no mapa</button>
           <div class="editor-panel-list">
             ${placesList
               .map(
                 (pl, idx) => `
-                  <div class="editor-panel-item ${itemStateClass(pl.id)}" style="--item-index: ${Math.min(idx, 8)};">
+                  <div class="editor-panel-item" style="--item-index: ${Math.min(idx, 8)};">
                     <button class="editor-panel-info" type="button" data-edit-item="${escapeAttr(pl.id)}">
                       <span class="editor-panel-name">${escapeAttr(pl.name || 'Sem nome')}</span>
-                      <span class="editor-panel-meta">${escapeAttr(pl.date || 'Sem data')}</span>
+                      ${pl.date ? `<span class="editor-panel-meta"><span>${escapeAttr(pl.date)}</span></span>` : ''}
                     </button>
                     <div class="editor-panel-controls">
-                      <button class="editor-icon-btn" type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Mover para cima">↑</button>
-                      <button class="editor-icon-btn" type="button" data-move-down="${idx}" ${idx === placesList.length - 1 ? 'disabled' : ''} aria-label="Mover para baixo">↓</button>
+                      <button class="editor-icon-btn" type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Mover para cima">${ICON_UP}</button>
+                      <button class="editor-icon-btn" type="button" data-move-down="${idx}" ${idx === placesList.length - 1 ? 'disabled' : ''} aria-label="Mover para baixo">${ICON_DOWN}</button>
                     </div>
                   </div>
                 `
@@ -417,21 +422,22 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
       } else if (activeStoryTab === 'dreams') {
         const dreamsList = data.dreams || [];
         paneEl.innerHTML = `
-          <button class="btn-primary" id="ed-new-dream" type="button">+ Novo sonho a dois</button>
-          <p class="editor-note">Toca no visto para alternar rápido entre "Prometido" e "Já vivemos".</p>
+          <button class="btn-primary" id="ed-new-dream" type="button">Adicionar sonho</button>
           <div class="editor-panel-list">
             ${dreamsList
               .map(
                 (dr, idx) => `
-                  <div class="editor-panel-item ${itemStateClass(dr.id)}" style="--item-index: ${Math.min(idx, 8)};">
-                    <button class="editor-icon-btn ${dr.done ? 'is-checked' : ''}" type="button" data-toggle-dream="${escapeAttr(dr.id)}" aria-label="Alternar estado cumprido">✓</button>
+                  <div class="editor-panel-item" style="--item-index: ${Math.min(idx, 8)};">
+                    <button class="editor-icon-btn ${dr.done ? 'is-checked' : ''}" type="button" data-toggle-dream="${escapeAttr(dr.id)}" aria-label="Alternar estado cumprido">${ICON_CHECK}</button>
                     <button class="editor-panel-info" type="button" data-edit-item="${escapeAttr(dr.id)}">
                       <span class="editor-panel-name">${escapeAttr(dr.title || 'Sem título')}</span>
-                      <span class="editor-panel-meta">${dr.done ? 'Já vivemos' : 'Prometido'}${dr.note ? ` · ${escapeAttr(dr.note)}` : ''}</span>
+                      <span class="editor-panel-meta">
+                        <span class="${dr.done ? 'editor-meta-tag' : ''}">${dr.done ? 'Já vivemos' : 'Prometido'}</span>
+                      </span>
                     </button>
                     <div class="editor-panel-controls">
-                      <button class="editor-icon-btn" type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Mover para cima">↑</button>
-                      <button class="editor-icon-btn" type="button" data-move-down="${idx}" ${idx === dreamsList.length - 1 ? 'disabled' : ''} aria-label="Mover para baixo">↓</button>
+                      <button class="editor-icon-btn" type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Mover para cima">${ICON_UP}</button>
+                      <button class="editor-icon-btn" type="button" data-move-down="${idx}" ${idx === dreamsList.length - 1 ? 'disabled' : ''} aria-label="Mover para baixo">${ICON_DOWN}</button>
                     </div>
                   </div>
                 `
@@ -448,7 +454,7 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
             saveAndNotify((d) => {
               const target = (d.dreams || []).find((x) => x.id === btn.dataset.toggleDream);
               if (target) target.done = !target.done;
-            }, 'Estado do sonho atualizado');
+            }, 'Estado atualizado');
             renderActiveStoryPane();
           });
         });
@@ -456,15 +462,14 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
       } else {
         const moments = data.nightSky?.moments || [];
         paneEl.innerHTML = `
-          <p class="editor-note">Personaliza as duas noites astronómicas reais (o mapa estelar e a fase da Lua recalculam automaticamente pela data e hora).</p>
           ${moments
             .map(
               (m, i) => `
                 <div class="editor-voice-box">
-                  <p class="editor-label">Noite ${i + 1}</p>
+                  <p class="editor-section-title">Noite ${i + 1}</p>
                   <div class="editor-row">
                     <div class="editor-field">
-                      <label class="editor-label" for="sky-label-${i}">Botão</label>
+                      <label class="editor-label" for="sky-label-${i}">Etiqueta do separador</label>
                       <input class="editor-input" id="sky-label-${i}" type="text" value="${escapeAttr(m.label)}">
                     </div>
                     <div class="editor-field">
@@ -477,14 +482,14 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
                     <input class="editor-input" id="sky-title-${i}" type="text" value="${escapeAttr(m.title)}">
                   </div>
                   <div class="editor-field">
-                    <label class="editor-label" for="sky-cap-${i}">Legenda emocional</label>
+                    <label class="editor-label" for="sky-cap-${i}">Descrição</label>
                     <textarea class="editor-textarea" id="sky-cap-${i}">${escapeAttr(m.caption)}</textarea>
                   </div>
                 </div>
               `
             )
             .join('')}
-          <button class="btn-primary" id="sky-save" type="button">Guardar céu astronómico</button>
+          <button class="btn-primary" id="sky-save" type="button">Guardar céu noturno</button>
         `;
 
         paneEl.querySelector('#sky-save').addEventListener('click', () => {
@@ -496,7 +501,7 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
               m.title = paneEl.querySelector(`#sky-title-${i}`).value.trim() || m.title;
               m.caption = paneEl.querySelector(`#sky-cap-${i}`).value.trim();
             });
-          }, 'Céu astronómico atualizado');
+          }, 'Céu noturno atualizado');
         });
       }
     }
@@ -519,7 +524,7 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
   }
 
   // ===========================================================================
-  // 2. SURPRESAS (Raspadinhas · Cápsulas · Bilhetes Diários · Vales do Cofre)
+  // 2. SURPRESAS (Raspadinhas, Cápsulas, Bilhetes Diários, Vales do Cofre)
   // ===========================================================================
   function renderSurprisesSheet(animOpts = {}) {
     sheetTitle.textContent = 'Editar surpresas';
@@ -531,35 +536,25 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
     const subtabsEl = sheetBody.querySelector('#ed-subtabs');
     const paneEl = sheetBody.querySelector('#ed-surprises-pane');
 
-    function renderActiveSurprisePane(opts = {}) {
+    function renderActiveSurprisePane() {
       const data = getData();
-      const { movedId = null, moveDir = null, nudgedId = null, addedId = null } = opts;
-      const isReorder = Boolean(movedId);
-
-      function itemStateClass(id) {
-        if (movedId && id === movedId) return moveDir === 'up' ? 'is-moved-up' : 'is-moved-down';
-        if (nudgedId && id === nudgedId) return moveDir === 'up' ? 'is-nudged-down' : 'is-nudged-up';
-        if (addedId && id === addedId) return 'is-newly-added';
-        return !isReorder && !addedId ? 'is-entering' : '';
-      }
 
       if (activeSurpriseTab === 'scratch') {
         const scratchList = data.scratchCards || [];
         paneEl.innerHTML = `
-          <button class="btn-primary" id="ed-new-scratch" type="button">+ Nova raspadinha dourada</button>
-          <p class="editor-note">Encontros escondidos debaixo da película dourada para a Amanda raspar com o dedo.</p>
+          <button class="btn-primary" id="ed-new-scratch" type="button">Adicionar raspadinha</button>
           <div class="editor-panel-list">
             ${scratchList
               .map(
                 (sc, idx) => `
-                  <div class="editor-panel-item ${itemStateClass(sc.id)}" style="--item-index: ${Math.min(idx, 8)};">
+                  <div class="editor-panel-item">
                     <button class="editor-panel-info" type="button" data-edit-item="${escapeAttr(sc.id)}">
                       <span class="editor-panel-name">${escapeAttr(sc.title || 'Sem título')}</span>
-                      <span class="editor-panel-meta">${escapeAttr(sc.category || 'Encontro')}</span>
+                      <span class="editor-panel-meta"><span>${escapeAttr(sc.category || 'Encontro')}</span></span>
                     </button>
                     <div class="editor-panel-controls">
-                      <button class="editor-icon-btn" type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Mover para cima">↑</button>
-                      <button class="editor-icon-btn" type="button" data-move-down="${idx}" ${idx === scratchList.length - 1 ? 'disabled' : ''} aria-label="Mover para baixo">↓</button>
+                      <button class="editor-icon-btn" type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Mover para cima">${ICON_UP}</button>
+                      <button class="editor-icon-btn" type="button" data-move-down="${idx}" ${idx === scratchList.length - 1 ? 'disabled' : ''} aria-label="Mover para baixo">${ICON_DOWN}</button>
                     </div>
                   </div>
                 `
@@ -575,20 +570,21 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
       } else if (activeSurpriseTab === 'capsules') {
         const capsulesList = data.capsules || [];
         paneEl.innerHTML = `
-          <button class="btn-primary" id="ed-new-capsule" type="button">+ Nova carta ou cápsula</button>
-          <p class="editor-note">Cartas "Abre quando..." sempre abertas ou cápsulas bloqueadas até uma data.</p>
+          <button class="btn-primary" id="ed-new-capsule" type="button">Adicionar carta ou cápsula</button>
           <div class="editor-panel-list">
             ${capsulesList
               .map(
                 (cap, idx) => `
-                  <div class="editor-panel-item ${itemStateClass(cap.id)}" style="--item-index: ${Math.min(idx, 8)};">
+                  <div class="editor-panel-item">
                     <button class="editor-panel-info" type="button" data-edit-item="${escapeAttr(cap.id)}">
                       <span class="editor-panel-name">${escapeAttr(cap.label || 'Sem título')}</span>
-                      <span class="editor-panel-meta">${cap.type === 'date' && cap.unlockDate ? `Abre a ${escapeAttr(cap.unlockDate)}` : 'Sempre disponível (Abre quando...)'}</span>
+                      <span class="editor-panel-meta">
+                        <span class="${cap.type === 'date' ? 'editor-meta-tag' : ''}">${cap.type === 'date' && cap.unlockDate ? `Abre a ${escapeAttr(cap.unlockDate)}` : 'Sempre disponível'}</span>
+                      </span>
                     </button>
                     <div class="editor-panel-controls">
-                      <button class="editor-icon-btn" type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Mover para cima">↑</button>
-                      <button class="editor-icon-btn" type="button" data-move-down="${idx}" ${idx === capsulesList.length - 1 ? 'disabled' : ''} aria-label="Mover para baixo">↓</button>
+                      <button class="editor-icon-btn" type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Mover para cima">${ICON_UP}</button>
+                      <button class="editor-icon-btn" type="button" data-move-down="${idx}" ${idx === capsulesList.length - 1 ? 'disabled' : ''} aria-label="Mover para baixo">${ICON_DOWN}</button>
                     </div>
                   </div>
                 `
@@ -604,11 +600,10 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
       } else if (activeSurpriseTab === 'daily') {
         paneEl.innerHTML = `
           <div class="editor-field">
-            <label class="editor-label" for="ed-daily-notes">Frasco de bilhetes diários (1 bilhete por linha)</label>
+            <label class="editor-label" for="ed-daily-notes">Bilhetes diários (um por linha)</label>
             <textarea class="editor-textarea" id="ed-daily-notes" style="min-height: 220px;">${escapeAttr((data.dailyNotes || []).join('\n'))}</textarea>
           </div>
-          <p class="editor-note">O site mostra automaticamente um bilhete diferente a cada dia e permite-lhe tirar outro bilhete quando quiser.</p>
-          <button class="btn-primary" id="ed-save-daily" type="button">Guardar bilhetes diários</button>
+          <button class="btn-primary" id="ed-save-daily" type="button">Guardar bilhetes</button>
         `;
         paneEl.querySelector('#ed-save-daily').addEventListener('click', () => {
           const lines = paneEl
@@ -618,21 +613,23 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
             .filter(Boolean);
           saveAndNotify((d) => {
             if (lines.length > 0) d.dailyNotes = lines;
-          }, 'Bilhetes diários atualizados');
+          }, 'Bilhetes atualizados');
         });
       } else {
         const vouchers = getNormalizedVouchers(data.vault);
         paneEl.innerHTML = `
-          <button class="btn-primary" id="ed-new-voucher" type="button">+ Novo vale secreto</button>
-          <p class="editor-note">Cada código de 4 dígitos desbloqueia um Vale Surpresa dourado no cofre do rodapé.</p>
+          <button class="btn-primary" id="ed-new-voucher" type="button">Adicionar vale secreto</button>
           <div class="editor-panel-list">
             ${vouchers
               .map(
-                (v, idx) => `
-                  <div class="editor-panel-item ${addedId === v.id ? 'is-newly-added' : 'is-entering'}" style="--item-index: ${Math.min(idx, 8)};">
+                (v) => `
+                  <div class="editor-panel-item">
                     <button class="editor-panel-info" type="button" data-edit-voucher="${escapeAttr(v.id)}">
                       <span class="editor-panel-name">${escapeAttr(v.title || 'Vale sem título')}</span>
-                      <span class="editor-panel-meta">Código: ${escapeAttr(v.code)} · ${escapeAttr(v.hint || 'Sem dica')}</span>
+                      <span class="editor-panel-meta">
+                        <span class="editor-meta-tag">Código ${escapeAttr(v.code)}</span>
+                        ${v.hint ? `<span>${escapeAttr(v.hint)}</span>` : ''}
+                      </span>
                     </button>
                   </div>
                 `
@@ -692,18 +689,21 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
       <div class="editor-photo-preview" id="pf-preview"></div>
       <div class="editor-file-row">
         <label class="btn-ghost" style="flex:1;">
-          + Adicionar fotos da galeria
+          Adicionar fotos do dispositivo
           <input id="pf-files" type="file" accept="image/*" multiple hidden>
         </label>
       </div>
-      <div class="editor-url-add-row">
-        <input class="editor-input" id="pf-photo-url" type="text" placeholder="Ou caminho: assets/photos/foto1.webp">
-        <button class="btn-ghost" id="pf-add-url" type="button">Juntar</button>
+      <div class="editor-field">
+        <label class="editor-label" for="pf-photo-url">Endereço de imagem externa (opcional)</label>
+        <div class="editor-url-add-row">
+          <input class="editor-input" id="pf-photo-url" type="text" placeholder="https://...">
+          <button class="btn-ghost" id="pf-add-url" type="button">Adicionar</button>
+        </div>
       </div>
       <div class="editor-gallery-list" id="pf-gallery-list"></div>
 
       <div class="editor-field">
-        <label class="editor-label" for="pf-gradient">Fundo quando não tem fotos</label>
+        <label class="editor-label" for="pf-gradient">Cor de fundo sem fotografia</label>
         <select class="editor-select" id="pf-gradient">
           ${GRADIENT_PRESETS.map(
             (g) => `<option value="${escapeAttr(g.value)}" ${draft.gradient === g.value ? 'selected' : ''}>${g.label}</option>`
@@ -725,7 +725,7 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
         </div>
       </div>
       <div class="editor-field">
-        <label class="editor-label" for="pf-excerpt">Frase curta no cartaz</label>
+        <label class="editor-label" for="pf-excerpt">Resumo no cartão</label>
         <input class="editor-input" id="pf-excerpt" type="text" value="${escapeAttr(draft.excerpt)}">
       </div>
       <div class="editor-field">
@@ -734,12 +734,12 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
       </div>
       <div class="editor-actions">
         <button class="btn-ghost" id="pf-back" type="button">Voltar</button>
-        <button class="btn-primary" id="pf-save" type="button">${isNew ? 'Adicionar capítulo' : 'Aplicar alterações'}</button>
+        <button class="btn-primary" id="pf-save" type="button">${isNew ? 'Adicionar capítulo' : 'Guardar alterações'}</button>
       </div>
       ${
         !isNew
           ? `<div class="editor-actions">
-               <button class="btn-ghost" id="pf-preview-modal" type="button">Ver como a Amanda vê</button>
+               <button class="btn-ghost" id="pf-preview-modal" type="button">Pré-visualizar</button>
                <button class="btn-danger" id="pf-delete" type="button">Apagar capítulo</button>
              </div>`
           : ''
@@ -773,7 +773,7 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
     function renderPhotosManager() {
       syncCoverPreview(false);
       if (draftPhotos.length === 0) {
-        galleryListEl.innerHTML = `<p class="editor-note">Ainda sem fotografias neste capítulo.</p>`;
+        galleryListEl.replaceChildren();
         return;
       }
       galleryListEl.innerHTML = draftPhotos
@@ -783,15 +783,15 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
             <div class="editor-photo-row">
               <div class="editor-photo-thumb" style="${thumbStyle}"></div>
               <div class="editor-photo-fields">
-                <input class="editor-input editor-input-sm" type="text" data-photo-caption="${idx}" placeholder="Legenda da Polaroid (opcional)" value="${escapeAttr(p.caption || '')}">
+                <input class="editor-input editor-input-sm" type="text" data-photo-caption="${idx}" aria-label="Legenda da fotografia ${idx + 1}" placeholder="Legenda (opcional)" value="${escapeAttr(p.caption || '')}">
                 <div class="editor-photo-subrow">
-                  <select class="editor-select editor-select-sm" data-photo-pos="${idx}">
+                  <select class="editor-select editor-select-sm" data-photo-pos="${idx}" aria-label="Enquadramento da fotografia ${idx + 1}">
                     <option value="top" ${p.position === 'top' ? 'selected' : ''}>Topo</option>
                     <option value="center" ${!p.position || p.position === 'center' ? 'selected' : ''}>Centro</option>
                     <option value="bottom" ${p.position === 'bottom' ? 'selected' : ''}>Base</option>
                   </select>
-                  <button class="editor-icon-btn" type="button" data-photo-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-                  <button class="editor-icon-btn" type="button" data-photo-del="${idx}">✕</button>
+                  <button class="editor-icon-btn" type="button" data-photo-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Mover fotografia para cima">${ICON_UP}</button>
+                  <button class="editor-icon-btn" type="button" data-photo-del="${idx}" aria-label="Remover fotografia">${ICON_REMOVE}</button>
                 </div>
               </div>
             </div>
@@ -1643,26 +1643,26 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
           </div>
 
           <div class="editor-voice-box">
-            <p class="editor-label">Nota de voz no final da carta (opcional)</p>
+            <p class="editor-section-title">Nota de voz (opcional)</p>
             <p class="editor-note" id="tx-voice-status">${
               draftVoiceUrl
                 ? isEmbeddedVoice
-                  ? 'Gravação de voz pronta e incluída nos dados.'
-                  : `Ficheiro configurado: ${escapeAttr(draftVoiceUrl)}`
+                  ? 'Gravação de voz pronta.'
+                  : `Áudio configurado: ${escapeAttr(draftVoiceUrl)}`
                 : 'Sem nota de voz configurada.'
             }</p>
             <div class="editor-file-row">
               <button class="btn-ghost" id="tx-voice-record" type="button">Gravar microfone</button>
               <label class="btn-ghost" style="flex:1;">
-                Ficheiro áudio
+                Escolher ficheiro
                 <input id="tx-voice-file" type="file" accept="audio/*" hidden>
               </label>
               <button class="btn-ghost" id="tx-voice-clear" type="button">Remover</button>
             </div>
             <div class="editor-row">
               <div class="editor-field">
-                <label class="editor-label" for="tx-voice-path">Ou caminho no GitHub</label>
-                <input class="editor-input" id="tx-voice-path" type="text" placeholder="assets/audio/voz.mp3" value="${escapeAttr(isEmbeddedVoice ? '' : draftVoiceUrl)}">
+                <label class="editor-label" for="tx-voice-path">Endereço do áudio (opcional)</label>
+                <input class="editor-input" id="tx-voice-path" type="text" placeholder="https://..." value="${escapeAttr(isEmbeddedVoice ? '' : draftVoiceUrl)}">
               </div>
               <div class="editor-field">
                 <label class="editor-label" for="tx-voice-label">Título do botão</label>
@@ -1671,7 +1671,7 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
             </div>
           </div>
 
-          <button class="btn-primary" id="tx-save-letter" type="button">Guardar carta, P.S. e voz</button>
+          <button class="btn-primary" id="tx-save-letter" type="button">Guardar carta</button>
         `;
 
         const voiceStatusEl = paneEl.querySelector('#tx-voice-status');
@@ -1687,7 +1687,7 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
             return;
           }
           if (!navigator.mediaDevices || !window.MediaRecorder) {
-            showToast('Gravação direta indisponível neste navegador');
+            showToast('Gravação indisponível neste navegador');
             return;
           }
           try {
@@ -1709,7 +1709,7 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
               reader.onload = () => {
                 draftVoiceUrl = String(reader.result);
                 voicePathInput.value = '';
-                voiceStatusEl.textContent = 'Gravação concluída! Toca em "Guardar carta, P.S. e voz".';
+                voiceStatusEl.textContent = 'Gravação concluída. Toca em "Guardar carta".';
                 showToast('Voz gravada com sucesso');
               };
               reader.readAsDataURL(blob);
@@ -1721,7 +1721,7 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
             activeRecorder.start();
             recordBtn.textContent = 'Parar gravação';
             recordBtn.classList.add('is-recording');
-            voiceStatusEl.textContent = 'A gravar... fala agora e toca em "Parar gravação".';
+            voiceStatusEl.textContent = 'A gravar… toca em "Parar gravação" quando terminares.';
           } catch {
             showToast('Permissão de microfone recusada ou indisponível');
           }
@@ -1742,7 +1742,7 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
 
         voicePathInput.addEventListener('input', () => {
           draftVoiceUrl = voicePathInput.value.trim();
-          voiceStatusEl.textContent = draftVoiceUrl ? `Ficheiro configurado: ${draftVoiceUrl}` : 'Sem nota de voz.';
+          voiceStatusEl.textContent = draftVoiceUrl ? `Áudio configurado: ${draftVoiceUrl}` : 'Sem nota de voz.';
         });
 
         paneEl.querySelector('#tx-voice-clear').addEventListener('click', () => {
@@ -1791,10 +1791,10 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
   }
 
   // ===========================================================================
-  // 4. GUARDAR & DEFINIÇÕES (Publicar data.js · Acesso, Música & WhatsApp)
+  // 4. PUBLICAR & DEFINIÇÕES
   // ===========================================================================
   function renderExportSheet() {
-    sheetTitle.textContent = 'Guardar e definições';
+    sheetTitle.textContent = 'Publicar e definições';
     sheetBody.innerHTML = `
       ${renderSubtabsMarkup(EXPORT_TABS, activeExportTab)}
       <div class="editor-texts-pane" id="ed-export-pane"></div>
@@ -1807,23 +1807,21 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
       const data = getData();
 
       if (activeExportTab === 'publish') {
-        const sizeKb = getDraftSizeKB();
         const overflowNotice = isDraftStorageOverflow()
           ? `<p class="editor-note" style="color: var(--danger);">
-               O rascunho atual (${sizeKb} KB) ultrapassou o limite de armazenamento local do navegador. Descarrega já o <strong>data.js</strong> antes de fechar ou recarregar a página.
+               O armazenamento local deste navegador ficou cheio. Transfere já os dados atualizados antes de fechar a página.
              </p>`
           : '';
 
         paneEl.innerHTML = `
           ${overflowNotice}
           <p class="editor-note">
-            As alterações ficam guardadas automaticamente neste dispositivo como rascunho (${sizeKb} KB).
-            Para publicar para a Amanda, descarrega o ficheiro <strong>data.js</strong> e substitui <code>js/data.js</code> no teu repositório GitHub.
+            As alterações ficam guardadas automaticamente neste dispositivo. Para publicar as novidades no site, transfere o ficheiro de dados atualizado.
           </p>
-          <button class="btn-primary" id="ex-download" type="button">Descarregar js/data.js</button>
-          <button class="btn-ghost" id="ex-copy" type="button">Copiar código de data.js</button>
-          <button class="btn-ghost" id="ex-lock" type="button">Voltar ao ecrã de código</button>
-          <button class="btn-danger" id="ex-reset" type="button">Descartar rascunho local</button>
+          <button class="btn-primary" id="ex-download" type="button">Transferir ficheiro de dados</button>
+          <button class="btn-ghost" id="ex-copy" type="button">Copiar dados atualizados</button>
+          <button class="btn-ghost" id="ex-lock" type="button">Bloquear sessão de edição</button>
+          <button class="btn-danger" id="ex-reset" type="button">Repor versão publicada</button>
         `;
 
         paneEl.querySelector('#ex-download').addEventListener('click', () => {
@@ -1837,13 +1835,13 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
           a.click();
           a.remove();
           URL.revokeObjectURL(url);
-          showToast('Ficheiro data.js descarregado');
+          showToast('Ficheiro de dados transferido');
         });
 
         paneEl.querySelector('#ex-copy').addEventListener('click', async () => {
           try {
             await navigator.clipboard.writeText(serializeDataJs());
-            showToast('Código copiado para a área de transferência');
+            showToast('Dados copiados para a área de transferência');
           } catch {
             showToast('Não foi possível copiar automaticamente');
           }
@@ -1854,53 +1852,53 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
         });
 
         paneEl.querySelector('#ex-reset').addEventListener('click', () => {
-          if (!window.confirm('Queres repor os textos e conteúdos originais publicados em data.js?')) return;
+          if (!window.confirm('Queres descartar as alterações locais e repor a versão publicada?')) return;
           resetDraft();
-          showToast('Rascunho local limpo');
+          showToast('Versão publicada reposta');
           renderActiveExportPane();
         });
       } else {
         paneEl.innerHTML = `
           <div class="editor-row">
             <div class="editor-field">
-              <label class="editor-label" for="st-code-normal">Código normal (4 dígitos)</label>
+              <label class="editor-label" for="st-code-normal">Código da Amanda (4 dígitos)</label>
               <input class="editor-input" id="st-code-normal" type="tel" inputmode="numeric" maxlength="4" value="${escapeAttr(data.access.normalCode)}">
             </div>
             <div class="editor-field">
-              <label class="editor-label" for="st-code-edit">Código edição (4 dígitos)</label>
+              <label class="editor-label" for="st-code-edit">Código de edição (4 dígitos)</label>
               <input class="editor-input" id="st-code-edit" type="tel" inputmode="numeric" maxlength="4" value="${escapeAttr(data.access.editCode)}">
             </div>
           </div>
 
           <div class="editor-row">
             <div class="editor-field">
-              <label class="editor-label" for="st-wa-phone">Teu WhatsApp (com indicativo, ex: 35191...)</label>
-              <input class="editor-input" id="st-wa-phone" type="tel" placeholder="Opcional (ex: 351912345678)" value="${escapeAttr(data.whatsapp?.phone || '')}">
+              <label class="editor-label" for="st-wa-phone">Número de WhatsApp (opcional)</label>
+              <input class="editor-input" id="st-wa-phone" type="tel" placeholder="Ex.: 351912345678" value="${escapeAttr(data.whatsapp?.phone || '')}">
             </div>
             <div class="editor-field">
-              <label class="editor-label" for="st-start-date">Data oficial do início</label>
+              <label class="editor-label" for="st-start-date">Data de início</label>
               <input class="editor-input" id="st-start-date" type="date" value="${escapeAttr(String(data.startDate || '').slice(0, 10))}">
             </div>
           </div>
 
           <div class="editor-row">
             <div class="editor-field">
-              <label class="editor-label" for="st-audio-src">Caminho da música</label>
+              <label class="editor-label" for="st-audio-src">Ficheiro da música</label>
               <input class="editor-input" id="st-audio-src" type="text" value="${escapeAttr(data.audio.src)}">
             </div>
             <div class="editor-field">
-              <label class="editor-label" for="st-audio-start">Começar no segundo</label>
+              <label class="editor-label" for="st-audio-start">Início da música (segundos)</label>
               <input class="editor-input" id="st-audio-start" type="number" min="0" value="${escapeAttr(data.audio.startTimeSeconds || 0)}">
             </div>
           </div>
 
           <div class="editor-field">
-            <label class="editor-label" for="st-gate-1">Pergunta 1 (abertura normal)</label>
+            <label class="editor-label" for="st-gate-1">Primeira pergunta de entrada</label>
             <input class="editor-input" id="st-gate-1" type="text" value="${escapeAttr(data.gate.step1Title)}">
           </div>
 
           <div class="editor-field">
-            <label class="editor-label" for="st-gate-2">Pergunta 2 (confirmação irónica)</label>
+            <label class="editor-label" for="st-gate-2">Segunda pergunta de confirmação</label>
             <input class="editor-input" id="st-gate-2" type="text" value="${escapeAttr(data.gate.step2Title)}">
           </div>
 

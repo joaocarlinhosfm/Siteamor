@@ -128,7 +128,7 @@ export function initConstellation() {
       resetBtn.hidden = validLit.length === 0;
     }
 
-    let nextReason = 'Escolhe uma estrela acima para ler a primeira razão.';
+    let nextReason = 'Toca numa estrela para revelar uma razão.';
     if (activeIndex !== null && activeIndex < total) {
       nextReason = reasons[activeIndex];
     } else if (validLit.length > 0) {

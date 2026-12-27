@@ -88,23 +88,23 @@ export const HISTORIA_DATA = {
     moments: [
       {
         id: 'ceu-penha',
-        label: '15 out · Penha',
+        label: '15 de outubro',
         title: 'O céu sobre a Penha',
-        locationLabel: 'Guimarães · 41.44° N, 8.27° W',
+        locationLabel: 'Guimarães',
         isoDate: '2025-10-15T21:30:00',
         lat: 41.44,
         lon: -8.27,
-        caption: 'Na noite em que aquele pôr do sol em Guimarães mudou tudo, estas eram as estrelas e a Lua exatas por cima de nós.'
+        caption: 'Na noite em que aquele pôr do sol em Guimarães mudou tudo, estas eram as estrelas e a Lua por cima de nós.'
       },
       {
         id: 'ceu-inicio',
-        label: '31 out · O nosso dia',
+        label: '31 de outubro',
         title: 'O céu da noite do nosso sim',
-        locationLabel: 'Guimarães · 41.44° N, 8.27° W',
+        locationLabel: 'Guimarães',
         isoDate: '2025-10-31T22:00:00',
         lat: 41.44,
         lon: -8.27,
-        caption: 'Sob este céu real de outono e uma Lua crescente luminosa, deixámos de ser acaso e passámos a ser escolha.'
+        caption: 'Sob este céu de outono e uma Lua crescente luminosa, deixámos de ser acaso e passámos a ser escolha.'
       }
     ]
   },

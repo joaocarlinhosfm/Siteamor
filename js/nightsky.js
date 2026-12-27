@@ -174,6 +174,12 @@ export function initNightSky() {
   if (!svgEl) return { refresh: () => {} };
 
   let activeIdx = 0;
+  try {
+    const savedParam = Number(new URLSearchParams(window.location.search).get('noite'));
+    if (Number.isInteger(savedParam) && savedParam >= 0) activeIdx = savedParam;
+  } catch {
+    activeIdx = 0;
+  }
 
   function render() {
     const moments = getData().nightSky?.moments || [];
@@ -192,18 +198,18 @@ export function initNightSky() {
     const gmst = (280.46061837 + 360.98564736629 * d) % 360;
     const lstDeg = ((gmst + lon) % 360 + 360) % 360;
 
-    // Tabs
     if (tabsEl) {
       tabsEl.classList.toggle('is-two', moments.length === 2);
       tabsEl.style.setProperty('--tab-index', String(activeIdx));
       const buttonsMarkup = moments
-        .map(
-          (m, idx) => `
+        .map((m, idx) => {
+          const cleanLabel = String(m.label || `Noite ${idx + 1}`).split('·')[0].trim();
+          return `
             <button class="segmented-btn ${idx === activeIdx ? 'is-active' : ''}" type="button" role="tab" aria-selected="${idx === activeIdx}" data-sky-idx="${idx}">
-              ${escapeHtml(m.label || `Noite ${idx + 1}`)}
+              ${escapeHtml(cleanLabel)}
             </button>
-          `
-        )
+          `;
+        })
         .join('');
       tabsEl.innerHTML = `<span class="segmented-indicator" aria-hidden="true"></span>${buttonsMarkup}`;
     }
@@ -292,11 +298,12 @@ export function initNightSky() {
     const moon = computeMoonPhase(validDate);
     if (titleEl) titleEl.textContent = current.title || 'O céu por cima de nós';
     if (metaEl) {
-      metaEl.textContent = `${dateHeaderFormatter.format(validDate)} · ${current.locationLabel || 'Guimarães'}`;
+      const cleanLoc = String(current.locationLabel || 'Guimarães').split('·')[0].trim();
+      metaEl.innerHTML = `<span>${escapeHtml(dateHeaderFormatter.format(validDate))}</span><span class="meta-secondary">${escapeHtml(cleanLoc)}</span>`;
     }
     if (moonGraphicEl) moonGraphicEl.innerHTML = renderMoonPhaseSvg(moon.phase);
     if (moonNameEl) moonNameEl.textContent = moon.name;
-    if (moonIllumEl) moonIllumEl.textContent = `${moon.illumination}% iluminada nessa noite`;
+    if (moonIllumEl) moonIllumEl.textContent = `${moon.illumination}% iluminada`;
     if (captionEl) captionEl.textContent = current.caption || '';
   }
 
@@ -307,6 +314,14 @@ export function initNightSky() {
       const next = Number(btn.dataset.skyIdx);
       if (next === activeIdx) return;
       activeIdx = next;
+      try {
+        const url = new URL(window.location.href);
+        if (activeIdx === 0) url.searchParams.delete('noite');
+        else url.searchParams.set('noite', String(activeIdx));
+        window.history.replaceState(null, '', url.toString());
+      } catch {
+        // Ignora
+      }
       render();
     });
   }

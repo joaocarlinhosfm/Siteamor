@@ -52,7 +52,7 @@ export function initHeartbeat() {
     setProgress(1);
     stageEl.classList.remove('is-holding');
     stageEl.classList.add('is-unlocked');
-    statusEl.textContent = '72 bpm · Sempre por ti';
+    statusEl.textContent = 'Sempre ao teu ritmo';
     secretEl.hidden = false;
     if (navigator.vibrate) {
       try {
@@ -82,7 +82,7 @@ export function initHeartbeat() {
     holding = true;
     holdStart = performance.now();
     stageEl.classList.add('is-holding');
-    statusEl.textContent = 'A bater ao teu ritmo... continua a segurar';
+    statusEl.textContent = 'A bater ao teu ritmo…';
 
     triggerLubDub();
     window.clearInterval(beatTimer);
@@ -99,10 +99,10 @@ export function initHeartbeat() {
 
     if (!unlocked) {
       setProgress(0);
-      statusEl.textContent = 'Mantém premido mais um instante para sentires até ao fim';
+      statusEl.textContent = 'Mantém premido até completar o anel';
     } else {
       setProgress(1);
-      statusEl.textContent = '72 bpm · Sempre por ti';
+      statusEl.textContent = 'Sempre ao teu ritmo';
     }
   }
 
@@ -126,8 +126,7 @@ export function initHeartbeat() {
   function renderText() {
     const hb = getData().heartbeat || {};
     if (promptEl) {
-      promptEl.textContent =
-        hb.prompt || 'Mantém o dedo encostado ao coração para sentires o ritmo com que ele bate por ti.';
+      promptEl.textContent = hb.prompt || 'Mantém o coração premido por alguns segundos.';
     }
     if (secretTitleEl) secretTitleEl.textContent = hb.secretTitle || 'O meu lugar favorito';
     if (secretBodyEl) secretBodyEl.textContent = hb.secretMessage || '';

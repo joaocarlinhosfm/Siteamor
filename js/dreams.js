@@ -1,5 +1,7 @@
 import { getData } from './store.js';
-import { escapeHtml } from './utils.js';
+import { escapeHtml, getUrlParam, setUrlParam } from './utils.js';
+
+const VALID_FILTERS = ['all', 'pending', 'done'];
 
 export function initDreams() {
   const tabsWrap = document.getElementById('dreams-tabs');
@@ -9,8 +11,21 @@ export function initDreams() {
   if (!listEl) return { refresh: () => {}, setEditHandler: () => {} };
 
   const tabBtns = tabsWrap ? Array.from(tabsWrap.querySelectorAll('.segmented-btn')) : [];
-  let filter = 'all'; // 'all' | 'pending' | 'done'
+  const savedFilter = getUrlParam('sonhos');
+  let filter = VALID_FILTERS.includes(savedFilter) ? savedFilter : 'all';
   let editHandler = null;
+
+  function syncFilterTabsUI() {
+    const activeBtn = tabBtns.find((b) => b.dataset.filter === filter) || tabBtns[0];
+    if (tabsWrap && activeBtn && activeBtn.dataset.index !== undefined) {
+      tabsWrap.style.setProperty('--tab-index', activeBtn.dataset.index);
+    }
+    tabBtns.forEach((item) => {
+      const active = item === activeBtn;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-selected', String(active));
+    });
+  }
 
   function render() {
     const { dreams = [] } = getData();
@@ -20,7 +35,10 @@ export function initDreams() {
     const pendingCount = dreams.length - doneCount;
 
     if (summaryEl) {
-      summaryEl.textContent = `${doneCount} ${doneCount === 1 ? 'já vivido' : 'já vividos'} · ${pendingCount} ${pendingCount === 1 ? 'prometido' : 'prometidos'}`;
+      summaryEl.innerHTML = `
+        <span><strong>${doneCount}</strong> ${doneCount === 1 ? 'cumprido' : 'cumpridos'}</span>
+        <span><strong>${pendingCount}</strong> por viver</span>
+      `;
     }
 
     const filtered = dreams.filter((d) => {
@@ -30,17 +48,17 @@ export function initDreams() {
     });
 
     if (filtered.length === 0) {
-      listEl.innerHTML = `<p class="dreams-empty">Ainda não há itens neste filtro.</p>`;
+      listEl.innerHTML = `<p class="dreams-empty">Sem sonhos neste filtro.</p>`;
       return;
     }
 
     listEl.innerHTML = filtered
-      .map((dream, idx) => {
+      .map((dream) => {
         const isDone = Boolean(dream.done);
-        const badgeText = isDone ? 'Já vivemos' : 'Prometido';
+        const stateLabel = isDone ? 'Sonho cumprido' : 'Sonho prometido';
         const iconSvg = isDone
-          ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`
-          : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.4 5.3 5.6.6-4.2 3.8 1.2 5.6L12 15.4 7 18.3l1.2-5.6L4 8.9l5.6-.6L12 3Z"/></svg>`;
+          ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`
+          : '';
 
         const tagName = isEditing ? 'button' : 'article';
         const extraAttrs = isEditing
@@ -48,14 +66,13 @@ export function initDreams() {
           : '';
 
         return `
-          <${tagName} class="dream-card ${isDone ? 'is-done' : ''} ${isEditing ? 'is-editable' : ''}" style="--dream-index: ${Math.min(idx, 8)};" ${extraAttrs}>
-            <span class="dream-mark" aria-hidden="true">${iconSvg}</span>
+          <${tagName} class="dream-card ${isDone ? 'is-done' : ''} ${isEditing ? 'is-editable' : ''}" ${extraAttrs}>
+            <span class="dream-mark" role="img" aria-label="${stateLabel}">${iconSvg}</span>
             <div class="dream-body">
-              <div class="dream-top">
-                <span class="dream-badge">${badgeText}</span>
+              <div class="dream-title-row">
+                <h3 class="dream-title">${escapeHtml(dream.title)}</h3>
                 ${isEditing ? '<span class="dream-edit-pill">Editar</span>' : ''}
               </div>
-              <h3 class="dream-title">${escapeHtml(dream.title)}</h3>
               ${dream.note ? `<p class="dream-note">${escapeHtml(dream.note)}</p>` : ''}
             </div>
           </${tagName}>
@@ -66,15 +83,11 @@ export function initDreams() {
 
   tabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      filter = btn.dataset.filter || 'all';
-      if (tabsWrap && btn.dataset.index !== undefined) {
-        tabsWrap.style.setProperty('--tab-index', btn.dataset.index);
-      }
-      tabBtns.forEach((item) => {
-        const active = item === btn;
-        item.classList.toggle('is-active', active);
-        item.setAttribute('aria-selected', String(active));
-      });
+      const next = btn.dataset.filter || 'all';
+      if (next === filter) return;
+      filter = next;
+      setUrlParam('sonhos', filter, 'all');
+      syncFilterTabsUI();
       render();
     });
   });
@@ -86,6 +99,7 @@ export function initDreams() {
     editHandler(card.dataset.editDream);
   });
 
+  syncFilterTabsUI();
   render();
 
   return {

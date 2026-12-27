@@ -1,5 +1,5 @@
 import { getData } from './store.js';
-import { escapeHtml, safeCssUrl } from './utils.js';
+import { escapeHtml, safeCssUrl, chevronRightSvg } from './utils.js';
 
 export function getChapterPhotos(chapter) {
   if (Array.isArray(chapter.photos) && chapter.photos.length > 0) {
@@ -15,6 +15,13 @@ export function getChapterPhotos(chapter) {
     ];
   }
   return [];
+}
+
+function renderChapterMetaMarkup(chapter) {
+  const parts = [];
+  if (chapter.date) parts.push(`<span>${escapeHtml(chapter.date)}</span>`);
+  if (chapter.location) parts.push(`<span class="meta-secondary">${escapeHtml(chapter.location)}</span>`);
+  return parts.join('');
 }
 
 export function initTimeline() {
@@ -67,7 +74,6 @@ export function initTimeline() {
           ? `background-image: ${escapeHtml(safeCssUrl(cover.url))}; background-position: ${escapeHtml(cover.position || 'center')};`
           : `background-image: ${escapeHtml(chapter.gradient || 'linear-gradient(140deg, #272238 0%, #101522 100%)')};`;
 
-        const metaText = [chapter.date, chapter.location].filter(Boolean).join(' · ');
         const photoCountBadge =
           photos.length > 1
             ? `<span class="chapter-photo-badge">${photos.length} fotos</span>`
@@ -78,9 +84,9 @@ export function initTimeline() {
             <span class="chapter-bg" style="${bgStyle}" aria-hidden="true"></span>
             <span class="chapter-scrim" aria-hidden="true"></span>
             ${photoCountBadge}
-            ${isEditing ? '<span class="chapter-edit-hint">Editar painel</span>' : ''}
+            ${isEditing ? '<span class="chapter-edit-hint">Editar</span>' : `<span class="card-chevron" aria-hidden="true">${chevronRightSvg()}</span>`}
             <span class="chapter-content">
-              <span class="chapter-meta">${escapeHtml(metaText)}</span>
+              <span class="chapter-meta meta-row">${renderChapterMetaMarkup(chapter)}</span>
               <span class="chapter-title">${escapeHtml(chapter.title)}</span>
               <span class="chapter-excerpt">${escapeHtml(chapter.excerpt)}</span>
             </span>
@@ -134,8 +140,12 @@ export function initTimeline() {
     modalMedia.innerHTML = `
       <section class="polaroid-carousel" aria-roledescription="carousel" aria-label="Álbum de fotografias deste capítulo">
         <div class="polaroid-controls">
-          <button class="polaroid-nav-btn" type="button" data-dir="prev" aria-label="Fotografia anterior" disabled>‹</button>
-          <button class="polaroid-nav-btn" type="button" data-dir="next" aria-label="Fotografia seguinte">›</button>
+          <button class="polaroid-nav-btn" type="button" data-dir="prev" aria-label="Fotografia anterior" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="polaroid-nav-btn" type="button" data-dir="next" aria-label="Fotografia seguinte">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
         </div>
         <div class="polaroid-track" tabindex="0" role="group" aria-label="Fotografias">
           ${photos
@@ -289,7 +299,7 @@ export function initTimeline() {
 
   function openChapter(chapter) {
     renderModalMedia(chapter);
-    modalMeta.textContent = [chapter.date, chapter.location].filter(Boolean).join(' · ');
+    modalMeta.innerHTML = renderChapterMetaMarkup(chapter);
     modalTitle.textContent = chapter.title;
     modalBody.textContent = chapter.body;
 

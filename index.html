@@ -28,20 +28,19 @@
 <body class="gate-locked">
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- 0. Ecrã inicial de código de acesso (100% opaco, abre antes de tudo) -->
+  <!-- 0. Ecrã inicial de código de acesso -->
   <section class="access-gate" id="access-gate" aria-modal="true" role="dialog" aria-labelledby="access-title">
     <div class="access-inner">
       <div class="gate-mark" aria-hidden="true">
-        <svg class="lock-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="lock-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path class="lock-shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/>
           <rect x="4" y="11" width="16" height="10" rx="2.5"/>
           <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none"/>
         </svg>
       </div>
       <h1 class="gate-title" id="access-title">Acesso reservado</h1>
-      <p class="gate-subtitle" id="access-subtitle">Introduz o código de 4 dígitos para entrar.</p>
 
-      <div class="pin-dots" id="pin-dots" aria-label="Código introduzido" role="status">
+      <div class="pin-dots" id="pin-dots" aria-label="Código de 4 dígitos" role="status">
         <span class="pin-dot"></span>
         <span class="pin-dot"></span>
         <span class="pin-dot"></span>
@@ -63,7 +62,7 @@
         <button class="pin-key pin-key-muted" type="button" data-action="clear" aria-label="Limpar código">Limpar</button>
         <button class="pin-key" type="button" data-key="0">0</button>
         <button class="pin-key pin-key-muted" type="button" data-action="backspace" aria-label="Apagar último dígito">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 6H9l-6 6 6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Z"/>
             <path d="m13 10 4 4"/>
             <path d="m17 10-4 4"/>
@@ -73,11 +72,11 @@
     </div>
   </section>
 
-  <!-- 0.5. Ecrã de confirmação romântica/irónica (100% opaco, apenas em modo normal) -->
+  <!-- 0.5. Ecrã de confirmação romântica -->
   <section class="gate" id="gate" hidden aria-modal="true" role="dialog" aria-labelledby="gate-title">
     <div class="gate-inner" id="gate-inner">
       <div class="gate-mark" aria-hidden="true">
-        <svg class="gate-heart-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <svg class="gate-heart-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 20.5s-7.5-4.7-9.4-9.1C1.1 7.8 3.3 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.8 1.5-1.7 3.1-2.8 5.2-2.8 3.5 0 5.7 3.3 4.2 6.9-1.9 4.4-9.4 9.1-9.4 9.1Z"/>
         </svg>
       </div>
@@ -94,18 +93,20 @@
 
   <!-- Navegação minimalista -->
   <header class="site-header" id="site-header">
-    <button class="brand-btn" id="brand-trigger" type="button">João &amp; Amanda</button>
-    <button class="audio-btn" id="audio-toggle" type="button" aria-label="Alternar música" aria-pressed="false">
-      <span class="icon-sound-on audio-eq" aria-hidden="true">
-        <i></i><i></i><i></i>
-      </span>
-      <svg class="icon-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-        <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
-        <path d="m22 9-6 6"/>
-        <path d="m16 9 6 6"/>
-      </svg>
-      <span id="audio-label">Música</span>
-    </button>
+    <div class="site-header-inner">
+      <button class="brand-btn" id="brand-trigger" type="button">João &amp; Amanda</button>
+      <button class="audio-btn" id="audio-toggle" type="button" aria-label="Alternar música" aria-pressed="false">
+        <span class="icon-sound-on audio-eq" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+        <svg class="icon-sound-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+          <path d="m22 9-6 6"/>
+          <path d="m16 9 6 6"/>
+        </svg>
+        <span id="audio-label">Música</span>
+      </button>
+    </div>
   </header>
 
   <main id="site-main">
@@ -120,58 +121,57 @@
       </div>
     </section>
 
-    <!-- 2. Contador vivo + Gatilho O Nosso Wrapped (#3) -->
+    <!-- 2. Contador vivo + Gatilho O Nosso Wrapped -->
     <section class="section" id="contador">
-      <h2 class="reveal-text">Cada segundo desde 31 de outubro</h2>
-      <div class="segmented" id="counter-tabs" role="tablist" aria-label="Modo do contador" style="--tab-index: 0;">
-        <span class="segmented-indicator" aria-hidden="true"></span>
-        <button class="segmented-btn is-active" type="button" role="tab" aria-selected="true" data-mode="elapsed" data-index="0">Tempo juntos</button>
-        <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-mode="signals" data-index="1">Sinais</button>
-        <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-mode="next" data-index="2">Próximo 31 out</button>
+      <div class="counter-top">
+        <h2 class="reveal-text">Cada segundo desde 31 de outubro</h2>
+        <div class="segmented" id="counter-tabs" role="tablist" aria-label="Modo do contador" style="--tab-index: 0;">
+          <span class="segmented-indicator" aria-hidden="true"></span>
+          <button class="segmented-btn is-active" type="button" role="tab" aria-selected="true" data-mode="elapsed" data-index="0">Tempo juntos</button>
+          <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-mode="signals" data-index="1">Sinais</button>
+          <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-mode="next" data-index="2">Próximo 31 out</button>
+        </div>
       </div>
+
       <div class="counter-grid" id="counter-grid" aria-live="polite"></div>
-      <p class="counter-caption" id="counter-caption"></p>
+      <p class="counter-caption" id="counter-caption" hidden></p>
 
       <div class="wrapped-cta-wrap">
         <button class="btn-ghost wrapped-trigger-btn" id="wrapped-open-btn" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="m12 3 1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z"/>
-            <path d="m19 15 .9 2.1 2.1.9-2.1.9L19 21l-.9-2.1-2.1-.9 2.1-.9L19 15Z"/>
-          </svg>
           <span id="wrapped-open-label">Ver o Nosso Wrapped</span>
         </button>
       </div>
     </section>
 
-    <!-- 2.5. Frasco de Bilhetes Diários (#7) -->
-    <section class="section section-compact" id="bilhete-diario" aria-label="Bilhete diário">
+    <!-- 2.5. Bilhete Diário -->
+    <section class="section section-narrow section-compact" id="bilhete-diario" aria-label="Bilhete diário">
       <article class="daily-note-card" id="daily-note-card" aria-live="polite">
         <div class="daily-note-top">
-          <span class="daily-note-badge" id="daily-note-badge">O teu bilhete de hoje</span>
-          <button class="daily-note-btn" id="daily-note-next" type="button">Tirar outro bilhete</button>
+          <span class="daily-note-badge" id="daily-note-badge">Bilhete de hoje</span>
+          <button class="daily-note-btn" id="daily-note-next" type="button">Outro bilhete</button>
         </div>
         <p class="daily-note-text" id="daily-note-text"></p>
       </article>
     </section>
 
-    <!-- 3. Interlúdio poético ao fazer scroll -->
-    <section class="section interlude" id="interludio" aria-label="Nota pessoal">
+    <!-- 3. Interlúdio poético -->
+    <section class="section section-narrow interlude" id="interludio" aria-label="Nota pessoal">
       <p class="interlude-text" id="interlude-text"></p>
     </section>
 
-    <!-- 3.5. O Céu Real da Noite em que Tudo Começou (#4) -->
+    <!-- 3.5. O Céu Real da Noite -->
     <section class="section" id="ceu-noite">
-      <h2 class="reveal-text">O céu por cima de nós</h2>
-      <p class="section-intro">O mapa estelar real e a fase exata da Lua vistos de Guimarães nas duas noites em que tudo começou.</p>
-
-      <div class="segmented is-two" id="nightsky-tabs" role="tablist" aria-label="Escolher noite especial" style="--tab-index: 0;"></div>
+      <div class="counter-top">
+        <h2 class="reveal-text">O céu por cima de nós</h2>
+        <div class="segmented is-two" id="nightsky-tabs" role="tablist" aria-label="Escolher noite especial" style="--tab-index: 0;"></div>
+      </div>
 
       <div class="nightsky-card">
         <div class="nightsky-dome-wrap">
           <svg id="nightsky-svg" viewBox="0 0 320 320" role="img" aria-label="Mapa astronómico real do céu noturno"></svg>
         </div>
         <div class="nightsky-info">
-          <p class="nightsky-meta" id="nightsky-meta"></p>
+          <p class="nightsky-meta meta-row" id="nightsky-meta"></p>
           <h3 class="nightsky-title" id="nightsky-title"></h3>
           <div class="nightsky-moon-row">
             <div class="nightsky-moon-graphic" id="nightsky-moon-graphic"></div>
@@ -185,11 +185,11 @@
       </div>
     </section>
 
-    <!-- 4. Capítulos / Painéis + Galeria Polaroid -->
+    <!-- 4. Capítulos + Galeria Polaroid -->
     <section class="section" id="capitulos">
       <div class="section-head">
         <h2 class="reveal-text">Os nossos capítulos</h2>
-        <button class="btn-ghost editor-inline-add" id="inline-add-panel" type="button" hidden>+ Novo painel</button>
+        <button class="btn-ghost editor-inline-add" id="inline-add-panel" type="button" hidden>Adicionar capítulo</button>
       </div>
       <div class="chapters-list" id="chapters-list"></div>
     </section>
@@ -198,37 +198,39 @@
     <section class="section" id="lugares">
       <div class="section-head">
         <h2 class="reveal-text">Onde já fomos felizes</h2>
-        <button class="btn-ghost editor-inline-add" id="inline-add-place" type="button" hidden>+ Novo lugar</button>
+        <button class="btn-ghost editor-inline-add" id="inline-add-place" type="button" hidden>Adicionar lugar</button>
       </div>
-      <p class="section-intro">Toca em cada luz do mapa para recordar os sítios onde o tempo parou para nós.</p>
 
       <div class="places-layout">
         <div class="places-map-stage">
           <svg id="places-map-svg" viewBox="0 0 240 460" role="group" aria-label="Mapa noturno minimalista de Portugal com os nossos lugares"></svg>
         </div>
-        <div class="places-pills" id="places-pills" aria-label="Atalhos dos lugares"></div>
-        <article class="place-detail-card" id="place-detail-card" aria-live="polite">
-          <p class="place-card-meta" id="place-card-meta"></p>
-          <h3 class="place-card-title" id="place-card-title"></h3>
-          <p class="place-card-note" id="place-card-note"></p>
-          <div class="place-card-actions" id="place-card-actions"></div>
-        </article>
+        <div class="places-sidebar">
+          <div class="places-pills" id="places-pills" aria-label="Atalhos dos lugares"></div>
+          <article class="place-detail-card" id="place-detail-card" aria-live="polite">
+            <p class="place-card-meta" id="place-card-meta"></p>
+            <h3 class="place-card-title" id="place-card-title"></h3>
+            <p class="place-card-note" id="place-card-note"></p>
+            <div class="place-card-actions" id="place-card-actions"></div>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- 6. Constelação de razões -->
-    <section class="section" id="constelacao">
+    <section class="section section-narrow" id="constelacao">
       <h2 class="reveal-text">Porque te amo</h2>
-      <p class="section-intro">Toca em cada estrela para acender um detalhe que guardo sobre ti.</p>
-      <div class="constellation-stage">
-        <svg id="constellation-svg" viewBox="0 0 360 280" role="group" aria-label="Constelação interativa de razões"></svg>
-      </div>
-      <div class="reason-box" aria-live="polite">
-        <div class="reason-box-head">
-          <p class="reason-progress" id="reason-progress"></p>
-          <button class="reason-reset-btn" id="constellation-reset" type="button" hidden>Apagar estrelas</button>
+      <div class="constellation-card">
+        <div class="constellation-stage">
+          <svg id="constellation-svg" viewBox="0 0 360 260" role="group" aria-label="Constelação interativa de razões"></svg>
         </div>
-        <p class="reason-text" id="reason-text"></p>
+        <div class="reason-box" aria-live="polite">
+          <div class="reason-box-head">
+            <p class="reason-progress" id="reason-progress"></p>
+            <button class="reason-reset-btn" id="constellation-reset" type="button" hidden>Recomeçar</button>
+          </div>
+          <p class="reason-text" id="reason-text"></p>
+        </div>
       </div>
       <div class="secret-unlocked" id="secret-unlocked" hidden>
         <h3 id="secret-title"></h3>
@@ -236,10 +238,10 @@
       </div>
     </section>
 
-    <!-- 6.5. Toque de Batimento Cardíaco (#9) -->
-    <section class="section" id="batimento">
+    <!-- 6.5. Toque de Batimento Cardíaco -->
+    <section class="section section-narrow" id="batimento">
       <h2 class="reveal-text">Sente o meu coração</h2>
-      <p class="section-intro" id="heartbeat-prompt">Mantém o dedo encostado ao coração para sentires o ritmo com que ele bate por ti.</p>
+      <p class="section-intro" id="heartbeat-prompt">Mantém o coração premido por alguns segundos.</p>
 
       <div class="heartbeat-stage" id="heartbeat-stage">
         <button class="heartbeat-btn" id="heartbeat-btn" type="button" aria-label="Mantém premido para sentir o batimento">
@@ -248,11 +250,11 @@
             <circle class="heartbeat-ring-progress" id="heartbeat-ring-progress" cx="56" cy="56" r="46" />
           </svg>
           <span class="heartbeat-pulse-aura" aria-hidden="true"></span>
-          <svg class="heartbeat-core-icon" width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg class="heartbeat-core-icon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 20.5s-7.5-4.7-9.4-9.1C1.1 7.8 3.3 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.8 1.5-1.7 3.1-2.8 5.2-2.8 3.5 0 5.7 3.3 4.2 6.9-1.9 4.4-9.4 9.1-9.4 9.1Z"/>
           </svg>
         </button>
-        <p class="heartbeat-status" id="heartbeat-status" aria-live="polite">Toca e mantém premido</p>
+        <p class="heartbeat-status" id="heartbeat-status" aria-live="polite"></p>
       </div>
 
       <div class="secret-unlocked" id="heartbeat-secret" hidden>
@@ -261,13 +263,12 @@
       </div>
     </section>
 
-    <!-- 6.8. Raspadinhas Douradas de Encontros (#1) -->
+    <!-- 6.8. Raspadinhas Douradas de Encontros -->
     <section class="section" id="raspadinhas">
       <div class="section-head">
-        <h2 class="reveal-text">Escolhe e raspa</h2>
-        <button class="btn-ghost editor-inline-add" id="inline-add-scratch" type="button" hidden>+ Nova raspadinha</button>
+        <h2 class="reveal-text">Próximos encontros</h2>
+        <button class="btn-ghost editor-inline-add" id="inline-add-scratch" type="button" hidden>Adicionar raspadinha</button>
       </div>
-      <p class="section-intro">Raspa a película dourada com o dedo para revelar ideias para os nossos próximos encontros.</p>
       <div class="scratch-grid" id="scratch-grid"></div>
     </section>
 
@@ -275,23 +276,24 @@
     <section class="section" id="sonhos">
       <div class="section-head">
         <h2 class="reveal-text">O que ainda vamos viver</h2>
-        <button class="btn-ghost editor-inline-add" id="inline-add-dream" type="button" hidden>+ Novo sonho</button>
-      </div>
-      <p class="section-intro">Promessas guardadas para o nosso futuro e momentos que já tirámos do papel.</p>
-
-      <div class="segmented" id="dreams-tabs" role="tablist" aria-label="Filtrar sonhos" style="--tab-index: 0;">
-        <span class="segmented-indicator" aria-hidden="true"></span>
-        <button class="segmented-btn is-active" type="button" role="tab" aria-selected="true" data-filter="all" data-index="0">Todos</button>
-        <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-filter="pending" data-index="1">Prometido</button>
-        <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-filter="done" data-index="2">Já vivemos</button>
+        <button class="btn-ghost editor-inline-add" id="inline-add-dream" type="button" hidden>Adicionar sonho</button>
       </div>
 
-      <p class="dreams-summary" id="dreams-summary"></p>
+      <div class="dreams-header-bar">
+        <div class="segmented" id="dreams-tabs" role="tablist" aria-label="Filtrar sonhos" style="--tab-index: 0;">
+          <span class="segmented-indicator" aria-hidden="true"></span>
+          <button class="segmented-btn is-active" type="button" role="tab" aria-selected="true" data-filter="all" data-index="0">Todos</button>
+          <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-filter="pending" data-index="1">Prometido</button>
+          <button class="segmented-btn" type="button" role="tab" aria-selected="false" data-filter="done" data-index="2">Já vivemos</button>
+        </div>
+        <div class="dreams-summary" id="dreams-summary"></div>
+      </div>
+
       <div class="dreams-list" id="dreams-list"></div>
     </section>
 
-    <!-- 8. Carta selada com selo de cera 3D + P.S. em Tinta Invisível (#2) + Nota de Voz + WhatsApp (#8) -->
-    <section class="section" id="carta">
+    <!-- 8. Carta selada + P.S. em Tinta Invisível + Nota de Voz + WhatsApp -->
+    <section class="section section-narrow" id="carta">
       <h2 class="reveal-text">Uma carta para ti</h2>
 
       <div class="envelope-stage" id="envelope-stage">
@@ -321,7 +323,7 @@
                   <stop offset="100%" stop-color="#4A0B14"/>
                 </radialGradient>
                 <filter id="waxShadow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.62"/>
+                  <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000000" flood-opacity="0.55"/>
                 </filter>
                 <filter id="emboss">
                   <feDropShadow dx="0" dy="1" stdDeviation="0.5" flood-color="#E87A88" flood-opacity="0.35"/>
@@ -336,11 +338,9 @@
               <text x="60" y="67" text-anchor="middle" fill="#D97C86" font-family="Cormorant Garamond, Georgia, serif" font-size="25" font-weight="600" letter-spacing="1.5" filter="url(#emboss)">J &amp; A</text>
               <path class="wax-crack" id="wax-crack" d="M48 24 L57 49 L52 64 L66 86 L62 103" fill="none" stroke="#240409" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
-            <span class="wax-sheen" aria-hidden="true"></span>
             <span class="seal-particles" id="seal-particles" aria-hidden="true"></span>
           </button>
         </div>
-        <p class="envelope-hint" id="envelope-hint">Toca no selo de cera para abrir</p>
       </div>
 
       <article class="letter-paper" id="letter-paper" hidden>
@@ -348,11 +348,11 @@
         <div class="letter-body" id="letter-body"></div>
         <p class="letter-signature" id="letter-signature"></p>
 
-        <!-- P.S. em Tinta Invisível à luz de vela (#2) -->
+        <!-- P.S. em Tinta Invisível à luz de vela -->
         <div class="letter-ps-wrap" id="letter-ps-wrap" hidden>
           <div class="letter-ps-head">
-            <span class="letter-ps-hint" id="letter-ps-hint">Passa o dedo devagar para iluminar o P.S. escondido</span>
-            <button class="letter-ps-toggle" id="letter-ps-toggle" type="button" aria-expanded="false">Iluminar tudo</button>
+            <span class="letter-ps-hint" id="letter-ps-hint">P.S. à luz da vela</span>
+            <button class="letter-ps-toggle" id="letter-ps-toggle" type="button" aria-expanded="false">Revelar</button>
           </div>
           <div class="letter-ps-box" id="letter-ps-box" style="--candle-x: 50%; --candle-y: 50%;">
             <p class="letter-ps-base" id="letter-ps-base"></p>
@@ -363,10 +363,10 @@
         <!-- Nota de voz opcional com audio ducking -->
         <div class="voice-note-card" id="letter-voice-wrap" hidden>
           <button class="voice-play-btn" id="voice-play-btn" type="button" aria-label="Reproduzir nota de voz" aria-pressed="false">
-            <svg class="voice-icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg class="voice-icon-play" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8 5.5v13l11-6.5-11-6.5Z"/>
             </svg>
-            <svg class="voice-icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg class="voice-icon-pause" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <rect x="6" y="5" width="4" height="14" rx="1"/>
               <rect x="14" y="5" width="4" height="14" rx="1"/>
             </svg>
@@ -383,8 +383,14 @@
         </div>
 
         <div class="letter-footer-actions">
-          <a class="btn-primary letter-wa-btn" id="letter-whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Responder ao João no WhatsApp</a>
-          <button class="btn-ghost" id="reseal-btn" type="button">Voltar a selar a carta</button>
+          <a class="btn-primary letter-wa-btn" id="letter-whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/>
+              <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>
+            </svg>
+            <span>Responder no WhatsApp</span>
+          </a>
+          <button class="btn-ghost" id="reseal-btn" type="button">Voltar a selar</button>
         </div>
       </article>
     </section>
@@ -393,9 +399,8 @@
     <section class="section" id="capsulas">
       <div class="section-head">
         <h2 class="reveal-text">Para outros momentos</h2>
-        <button class="btn-ghost editor-inline-add" id="inline-add-capsule" type="button" hidden>+ Nova carta</button>
+        <button class="btn-ghost editor-inline-add" id="inline-add-capsule" type="button" hidden>Adicionar carta</button>
       </div>
-      <p class="section-intro">Cartas guardadas para quando precisares de me sentir perto e cápsulas que esperam pelo dia certo.</p>
       <p class="capsules-feedback" id="capsules-feedback" aria-live="polite"></p>
       <div class="capsules-grid" id="capsules-grid"></div>
     </section>
@@ -403,7 +408,7 @@
 
   <footer class="site-footer">
     <p>Feito pelo João para a Amanda</p>
-    <button class="footer-secret-btn" id="vault-open-btn" type="button">Segredo</button>
+    <button class="footer-secret-btn" id="vault-open-btn" type="button">Cofre secreto</button>
   </footer>
 
   <!-- Modal de capítulo (com Galeria Polaroid) -->
@@ -413,10 +418,10 @@
       <div class="modal-handle" aria-hidden="true"></div>
       <div class="modal-media" id="chapter-modal-media"></div>
       <div class="modal-body-wrap">
-        <p class="modal-meta modal-stagger" id="chapter-modal-meta"></p>
-        <h3 class="modal-title modal-stagger" id="chapter-modal-title"></h3>
-        <p class="modal-text modal-stagger" id="chapter-modal-body"></p>
-        <button class="btn-ghost modal-close-btn modal-stagger" id="chapter-modal-close" type="button">Fechar</button>
+        <div class="modal-meta" id="chapter-modal-meta"></div>
+        <h3 class="modal-title" id="chapter-modal-title"></h3>
+        <p class="modal-text" id="chapter-modal-body"></p>
+        <button class="btn-ghost modal-close-btn" id="chapter-modal-close" type="button">Fechar</button>
       </div>
     </div>
   </div>
@@ -427,45 +432,57 @@
     <div class="modal-sheet">
       <div class="modal-handle" aria-hidden="true"></div>
       <div class="modal-body-wrap capsule-modal-paper">
-        <p class="modal-meta modal-stagger" id="capsule-modal-tag"></p>
-        <h3 class="modal-title modal-stagger" id="capsule-modal-label"></h3>
-        <p class="capsule-greeting modal-stagger" id="capsule-modal-greeting"></p>
-        <div class="capsule-body modal-stagger" id="capsule-modal-body"></div>
-        <p class="capsule-signature modal-stagger" id="capsule-modal-signature"></p>
-        <a class="btn-primary modal-wa-btn" id="capsule-whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Mandar um beijo no WhatsApp</a>
-        <button class="btn-ghost modal-close-btn" id="capsule-modal-close" type="button">Guardar de novo</button>
+        <h3 class="modal-title" id="capsule-modal-label"></h3>
+        <p class="capsule-greeting" id="capsule-modal-greeting"></p>
+        <div class="capsule-body" id="capsule-modal-body"></div>
+        <p class="capsule-signature" id="capsule-modal-signature"></p>
+        <a class="btn-primary modal-wa-btn" id="capsule-whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/>
+            <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>
+          </svg>
+          <span>Responder no WhatsApp</span>
+        </a>
+        <button class="btn-ghost modal-close-btn" id="capsule-modal-close" type="button">Fechar</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal do cofre secreto (Múltiplos Vales Colecionáveis + Resgate WhatsApp) -->
+  <!-- Modal do cofre secreto (Múltiplos Vales Colecionáveis + 1 única ação primária ativa) -->
   <div class="modal" id="vault-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title">
     <div class="modal-backdrop" data-close-modal="vault-modal"></div>
     <div class="modal-sheet">
       <div class="modal-handle" aria-hidden="true"></div>
       <div class="modal-body-wrap">
         <div class="vault-header-row">
-          <h3 class="modal-title modal-stagger" id="vault-modal-title">Cofre de segredos</h3>
+          <h3 class="modal-title" id="vault-modal-title">Cofre secreto</h3>
           <span class="vault-progress" id="vault-progress"></span>
         </div>
-        <p class="modal-text modal-stagger" id="vault-hint">Introduz um código especial de 4 dígitos da nossa história.</p>
+        <p class="modal-text" id="vault-hint"></p>
 
-        <form class="vault-form modal-stagger" id="vault-form">
-          <input class="vault-input" id="vault-input" type="tel" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" aria-label="Código secreto de 4 dígitos">
-          <button class="btn-primary" type="submit">Abrir</button>
-        </form>
+        <div class="vault-field-group" id="vault-field-group">
+          <label class="vault-label" for="vault-input">Código de 4 dígitos</label>
+          <form class="vault-form" id="vault-form">
+            <input class="vault-input" id="vault-input" type="tel" inputmode="numeric" maxlength="4" placeholder="Código" autocomplete="off">
+            <button class="btn-primary" id="vault-submit-btn" type="submit">Desbloquear</button>
+          </form>
+        </div>
         <p class="vault-error" id="vault-error" aria-live="polite"></p>
 
         <div class="vault-card" id="vault-reward" hidden>
-          <span class="vault-card-sheen" aria-hidden="true"></span>
-          <span class="vault-reward-code" id="vault-reward-code"></span>
           <h3 class="modal-title" id="vault-reward-title"></h3>
           <p class="modal-text" id="vault-reward-body"></p>
-          <a class="btn-primary vault-wa-btn" id="vault-whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Resgatar vale no WhatsApp</a>
+          <a class="btn-primary vault-wa-btn" id="vault-whatsapp-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/>
+              <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>
+            </svg>
+            <span>Resgatar no WhatsApp</span>
+          </a>
         </div>
 
         <div class="vault-wallet" id="vault-wallet-wrap" hidden>
-          <p class="vault-wallet-label">Os teus vales desbloqueados</p>
+          <p class="vault-wallet-label">Vales desbloqueados</p>
           <div class="vault-wallet-list" id="vault-wallet-list"></div>
         </div>
 
@@ -474,12 +491,17 @@
     </div>
   </div>
 
-  <!-- Modal ecrã inteiro "O Nosso Wrapped" (#3) -->
+  <!-- Modal ecrã inteiro "O Nosso Wrapped" -->
   <div class="wrapped-modal" id="wrapped-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="O Nosso Wrapped">
     <div class="wrapped-shell">
       <div class="wrapped-top">
         <div class="wrapped-bars" id="wrapped-bars" aria-hidden="true"></div>
-        <button class="wrapped-close-btn" id="wrapped-close" type="button" aria-label="Fechar retrospetiva">✕</button>
+        <button class="wrapped-close-btn" id="wrapped-close" type="button" aria-label="Fechar retrospetiva">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
       </div>
       <div class="wrapped-slide-stage" id="wrapped-slide-stage" aria-live="polite"></div>
       <div class="wrapped-nav">
@@ -489,7 +511,7 @@
     </div>
   </div>
 
-  <!-- Raiz do módulo dedicado de edição (carregado apenas com código de edição) -->
+  <!-- Raiz do módulo dedicado de edição -->
   <div id="editor-root" hidden></div>
 
   <script type="module" src="js/main.js"></script>

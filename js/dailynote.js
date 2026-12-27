@@ -29,7 +29,7 @@ export function initDailyNote() {
     if (badgeEl) {
       badgeEl.textContent =
         customOffset === 0
-          ? 'O teu bilhete de hoje'
+          ? 'Bilhete de hoje'
           : `Bilhete ${idx + 1} de ${notes.length}`;
     }
 

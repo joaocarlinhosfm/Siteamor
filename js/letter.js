@@ -41,7 +41,7 @@ export function initLetterAndVault({ audio } = {}) {
   const resealBtn = document.getElementById('reseal-btn');
   const letterWaBtn = document.getElementById('letter-whatsapp-btn');
 
-  // P.S. em Tinta Invisível (#2)
+  // P.S. em Tinta Invisível
   const psWrap = document.getElementById('letter-ps-wrap');
   const psBox = document.getElementById('letter-ps-box');
   const psHintEl = document.getElementById('letter-ps-hint');
@@ -62,11 +62,12 @@ export function initLetterAndVault({ audio } = {}) {
   const vaultModal = document.getElementById('vault-modal');
   const vaultProgressEl = document.getElementById('vault-progress');
   const vaultHintEl = document.getElementById('vault-hint');
+  const vaultFieldGroup = document.getElementById('vault-field-group');
   const vaultForm = document.getElementById('vault-form');
   const vaultInput = document.getElementById('vault-input');
+  const vaultSubmitBtn = document.getElementById('vault-submit-btn');
   const vaultError = document.getElementById('vault-error');
   const vaultReward = document.getElementById('vault-reward');
-  const vaultRewardCode = document.getElementById('vault-reward-code');
   const vaultRewardTitle = document.getElementById('vault-reward-title');
   const vaultRewardBody = document.getElementById('vault-reward-body');
   const vaultWaBtn = document.getElementById('vault-whatsapp-btn');
@@ -121,9 +122,9 @@ export function initLetterAndVault({ audio } = {}) {
       psBox.style.setProperty('--candle-x', '50%');
       psBox.style.setProperty('--candle-y', '50%');
     }
-    if (psHintEl) psHintEl.textContent = 'Passa o dedo devagar para iluminar o P.S. escondido';
+    if (psHintEl) psHintEl.textContent = 'P.S. à luz da vela';
     if (psToggleBtn) {
-      psToggleBtn.textContent = 'Iluminar tudo';
+      psToggleBtn.textContent = 'Revelar';
       psToggleBtn.setAttribute('aria-expanded', 'false');
     }
   }
@@ -132,9 +133,9 @@ export function initLetterAndVault({ audio } = {}) {
     if (psWarmed || !psBox) return;
     psWarmed = true;
     psBox.classList.add('is-warmed');
-    if (psHintEl) psHintEl.textContent = 'Nota secreta iluminada';
+    if (psHintEl) psHintEl.textContent = 'P.S. revelado';
     if (psToggleBtn) {
-      psToggleBtn.textContent = 'Ocultar P.S.';
+      psToggleBtn.textContent = 'Ocultar';
       psToggleBtn.setAttribute('aria-expanded', 'true');
     }
   }
@@ -150,7 +151,7 @@ export function initLetterAndVault({ audio } = {}) {
 
       if (lastPsPoint) {
         psTravelDist += Math.hypot(clientX - lastPsPoint.x, clientY - lastPsPoint.y);
-        if (psTravelDist >= 135) {
+        if (psTravelDist >= 120) {
           markPsWarmed();
         }
       }
@@ -247,7 +248,7 @@ export function initLetterAndVault({ audio } = {}) {
       } catch {
         voicePlaying = false;
         if (audio && typeof audio.setDucking === 'function') audio.setDucking(false);
-        if (voiceTimeEl) voiceTimeEl.textContent = 'Áudio indisponível';
+        if (voiceTimeEl) voiceTimeEl.textContent = 'Indisponível';
         syncVoiceUI();
       }
     });
@@ -274,18 +275,23 @@ export function initLetterAndVault({ audio } = {}) {
     const phone = data.whatsapp?.phone || '';
     const validUnlocked = vouchers.filter((v) => unlockedIds.has(v.id));
     const nextLocked = vouchers.find((v) => !unlockedIds.has(v.id));
+    const allUnlocked = vouchers.length > 0 && !nextLocked;
 
     if (vaultProgressEl) {
-      vaultProgressEl.textContent = `${validUnlocked.length} de ${vouchers.length} ${vouchers.length === 1 ? 'segredo descoberto' : 'segredos descobertos'}`;
+      vaultProgressEl.textContent = `${validUnlocked.length} de ${vouchers.length} ${vouchers.length === 1 ? 'descoberto' : 'descobertos'}`;
+    }
+
+    if (vaultFieldGroup) {
+      vaultFieldGroup.hidden = allUnlocked;
     }
 
     if (vaultHintEl) {
       if (nextLocked) {
         vaultHintEl.textContent = nextLocked.hint
-          ? `Pista do próximo segredo: ${nextLocked.hint}`
-          : 'Introduz um código especial de 4 dígitos da nossa história.';
-      } else if (vouchers.length > 0) {
-        vaultHintEl.textContent = 'Já desbloqueaste todos os vales secretos guardados aqui.';
+          ? `Pista: ${nextLocked.hint}`
+          : 'Usa uma data especial de 4 dígitos da nossa história.';
+      } else if (allUnlocked) {
+        vaultHintEl.textContent = 'Todos os vales secretos foram desbloqueados.';
       } else {
         vaultHintEl.textContent = '';
       }
@@ -296,15 +302,21 @@ export function initLetterAndVault({ audio } = {}) {
       validUnlocked[validUnlocked.length - 1] ||
       null;
 
+    // Garantir no máximo 1 ação primária preenchida (.btn-primary) visível na vista
+    if (vaultSubmitBtn) {
+      const hasActiveCard = Boolean(activeVoucher);
+      vaultSubmitBtn.classList.toggle('btn-primary', !hasActiveCard);
+      vaultSubmitBtn.classList.toggle('btn-ghost', hasActiveCard);
+    }
+
     if (activeVoucher) {
       activeVoucherId = activeVoucher.id;
       vaultReward.hidden = false;
-      if (vaultRewardCode) vaultRewardCode.textContent = `Vale #${activeVoucher.code}`;
       vaultRewardTitle.textContent = activeVoucher.title;
       vaultRewardBody.textContent = activeVoucher.body;
 
       if (vaultWaBtn) {
-        const msg = `Amor, acabei de desbloquear o «${activeVoucher.title}» (código ${activeVoucher.code}) no nosso site e quero resgatá-lo contigo!`;
+        const msg = `Amor, acabei de desbloquear o «${activeVoucher.title}» no nosso site e quero resgatá-lo contigo!`;
         vaultWaBtn.href = buildWhatsAppUrl(msg, phone);
       }
 
@@ -340,17 +352,14 @@ export function initLetterAndVault({ audio } = {}) {
   function renderLetterContent() {
     const data = getData();
     const { letter, whatsapp } = data;
-    const alreadyOpen = !paperEl.hidden;
 
     greetingEl.textContent = letter.greeting;
     signatureEl.textContent = letter.signature;
-    signatureEl.classList.toggle('is-visible', alreadyOpen);
 
     bodyEl.innerHTML = (letter.paragraphs || [])
-      .map((text) => `<p class="letter-paragraph ${alreadyOpen ? 'is-visible' : ''}">${escapeHtml(text)}</p>`)
+      .map((text) => `<p class="letter-paragraph">${escapeHtml(text)}</p>`)
       .join('');
 
-    // P.S. em tinta invisível
     if (psWrap && psTextBase && psTextGlow) {
       const psClean = String(letter.ps || '').trim();
       if (psClean) {
@@ -362,7 +371,6 @@ export function initLetterAndVault({ audio } = {}) {
       }
     }
 
-    // Link WhatsApp da carta
     if (letterWaBtn) {
       const replyMsg =
         whatsapp?.letterReplyText ||
@@ -370,7 +378,6 @@ export function initLetterAndVault({ audio } = {}) {
       letterWaBtn.href = buildWhatsAppUrl(replyMsg, whatsapp?.phone || '');
     }
 
-    // Nota de voz
     if (voiceWrap) {
       const voiceSrc = String(letter.voiceUrl || '').trim();
       if (voiceSrc) {
@@ -391,11 +398,11 @@ export function initLetterAndVault({ audio } = {}) {
 
   function spawnWaxParticles() {
     const dots = [];
-    for (let i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 8; i += 1) {
       const dot = document.createElement('span');
       dot.className = 'seal-particle';
-      const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.35;
-      const dist = 28 + Math.random() * 26;
+      const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.3;
+      const dist = 26 + Math.random() * 22;
       dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
       dot.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
       dots.push(dot);
@@ -416,19 +423,19 @@ export function initLetterAndVault({ audio } = {}) {
       window.setTimeout(() => {
         sealBtn.classList.add('is-broken');
         envelopeEl.classList.add('is-opening');
-      }, 200)
+      }, 140)
     );
 
     openTimers.push(
       window.setTimeout(() => {
         envelopeEl.classList.add('is-letter-rising');
-      }, 540)
+      }, 320)
     );
 
     openTimers.push(
       window.setTimeout(() => {
         stageEl.classList.add('is-fading');
-      }, 960)
+      }, 520)
     );
 
     openTimers.push(
@@ -436,18 +443,7 @@ export function initLetterAndVault({ audio } = {}) {
         stageEl.hidden = true;
         stageEl.classList.remove('is-fading');
         paperEl.hidden = false;
-
-        const paragraphs = Array.from(paperEl.querySelectorAll('.letter-paragraph'));
-        paragraphs.forEach((p, idx) => {
-          openTimers.push(window.setTimeout(() => p.classList.add('is-visible'), idx * 170 + 80));
-        });
-
-        openTimers.push(
-          window.setTimeout(() => {
-            signatureEl.classList.add('is-visible');
-          }, paragraphs.length * 170 + 220)
-        );
-      }, 1260)
+      }, 680)
     );
   }
 
@@ -457,8 +453,6 @@ export function initLetterAndVault({ audio } = {}) {
     resetInvisiblePs();
     isOpening = false;
     paperEl.hidden = true;
-    paperEl.querySelectorAll('.letter-paragraph').forEach((p) => p.classList.remove('is-visible'));
-    signatureEl.classList.remove('is-visible');
     envelopeEl.classList.remove('is-opening', 'is-letter-rising');
     sealBtn.classList.remove('is-cracked', 'is-broken');
     stageEl.classList.remove('is-fading');
@@ -480,7 +474,9 @@ export function initLetterAndVault({ audio } = {}) {
     vaultModal.setAttribute('aria-hidden', 'false');
     vaultModal.classList.add('is-open');
     document.body.classList.add('modal-open');
-    window.setTimeout(() => vaultInput.focus(), 180);
+    if (vaultFieldGroup && !vaultFieldGroup.hidden) {
+      window.setTimeout(() => vaultInput.focus(), 160);
+    }
   }
 
   function closeVault() {
@@ -512,16 +508,24 @@ export function initLetterAndVault({ audio } = {}) {
   if (vaultWalletList) {
     vaultWalletList.addEventListener('click', (e) => {
       const pill = e.target.closest('[data-voucher-id]');
-      if (!pill) return;
+      if (!pill || pill.dataset.voucherId === activeVoucherId) return;
       activeVoucherId = pill.dataset.voucherId;
       renderVaultUI(true);
     });
   }
 
+  let isSubmittingVault = false;
   vaultForm.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (isSubmittingVault) return;
+    isSubmittingVault = true;
+    window.setTimeout(() => {
+      isSubmittingVault = false;
+    }, 250);
+
     const vouchers = getNormalizedVouchers(getData().vault);
     const attempt = vaultInput.value.trim();
+    if (!attempt) return;
 
     const matched = vouchers.find((v) => String(v.code).trim() === attempt);
     if (matched) {
@@ -534,10 +538,7 @@ export function initLetterAndVault({ audio } = {}) {
       return;
     }
 
-    const nextLocked = vouchers.find((v) => !unlockedIds.has(v.id));
-    vaultError.textContent = nextLocked && nextLocked.hint
-      ? `Código errado. Dica: ${nextLocked.hint}`
-      : 'Código errado. Tenta outra data especial de 4 dígitos.';
+    vaultError.textContent = 'Código incorreto. Confere a pista acima.';
     vaultInput.classList.remove('is-shaking');
     void vaultInput.offsetWidth;
     vaultInput.classList.add('is-shaking');

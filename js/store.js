@@ -156,23 +156,6 @@ export function resetDraft() {
   listeners.forEach((fn) => fn(state));
 }
 
-export function hasLocalDraft() {
-  try {
-    return Boolean(localStorage.getItem(DRAFT_STORAGE_KEY));
-  } catch {
-    return false;
-  }
-}
-
-export function getDraftSizeKB() {
-  try {
-    const raw = JSON.stringify(state);
-    return Math.round((new TextEncoder().encode(raw).length / 1024) * 10) / 10;
-  } catch {
-    return 0;
-  }
-}
-
 export function serializeDataJs(data = state) {
   return `export const HISTORIA_DATA = ${JSON.stringify(data, null, 2)};\n`;
 }

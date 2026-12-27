@@ -3,27 +3,47 @@
   --surface: #10141F;
   --surface-elevated: #161C2B;
   --border: rgba(245, 242, 235, 0.11);
+  --border-accent: rgba(229, 180, 116, 0.36);
   --text: #F5F2EB;
-  --text-muted: #9EA6B8;
+  --text-muted: #A4ADBF;
   --accent: #E5B474;
-  --accent-soft: rgba(229, 180, 116, 0.14);
+  --accent-soft: rgba(229, 180, 116, 0.13);
   --danger: #E57A7A;
 
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 
-  /* 3 tamanhos fixos para o corpo da página */
-  --text-heading: 1.85rem;
-  --text-body: 1rem;
+  /* Escala tipográfica disciplinada */
+  --text-xs: 0.75rem;
   --text-sm: 0.875rem;
+  --text-body: 1rem;
+  --text-lg: 1.25rem;
+  --text-heading: clamp(1.65rem, 3vw, 2.05rem);
+  --text-display: clamp(2.75rem, 6.5vw, 4.2rem);
 
+  /* Escala de espaçamento consistente */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3.5rem;
+
+  /* Raios de canto padronizados */
+  --radius-sm: 10px;
   --radius-md: 14px;
-  --radius-lg: 22px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Contentores partilhados */
+  --container-max: 960px;
+  --container-narrow: 640px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --duration-fast: 180ms;
-  --duration-med: 320ms;
+  --duration-fast: 160ms;
+  --duration-med: 280ms;
 }
 
 *,
@@ -34,6 +54,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 4.75rem;
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
@@ -42,14 +63,18 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+html:has(body.is-edit-mode) {
+  scroll-padding-bottom: 6rem;
+}
+
 body {
   margin: 0;
   min-height: 100dvh;
   background-color: var(--bg);
   color: var(--text);
   font-size: var(--text-body);
-  line-height: 1.65;
-  overflow-x: hidden;
+  line-height: 1.6;
+  overflow-wrap: break-word;
 }
 
 body.gate-locked,
@@ -59,11 +84,20 @@ body.modal-open {
 }
 
 body.is-edit-mode {
-  padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
 }
 
-h1, h2, h3, p {
+h1,
+h2,
+h3 {
   margin: 0;
+  text-wrap: balance;
+}
+
+p,
+li {
+  margin: 0;
+  text-wrap: pretty;
 }
 
 h2 {
