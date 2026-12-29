@@ -585,7 +585,7 @@ async function downloadStoryCardPng(stats, triggerBtn = null) {
     // Assinatura final
     ctx.fillStyle = '#A4ADBF';
     ctx.font = '500 23px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText('Feito pelo João para a Amanda', W / 2, H - 96);
+    ctx.fillText('Feito por mim para ti', W / 2, H - 96);
 
     ctx.restore();
 
