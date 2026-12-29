@@ -3,25 +3,25 @@ import { animateSwap, prefersReducedMotion } from './utils.js';
 
 const LEGACY_STORAGE_KEY = 'joao_amanda_lit_stars_v1';
 
+// 12 estrelas distribuídas simetricamente ao longo de um coração (viewBox="0 0 360 260")
 const STAR_COORDS = [
-  { x: 46, y: 74 },
-  { x: 94, y: 46 },
-  { x: 148, y: 84 },
-  { x: 204, y: 44 },
-  { x: 266, y: 66 },
-  { x: 314, y: 112 },
-  { x: 274, y: 168 },
-  { x: 214, y: 144 },
-  { x: 162, y: 196 },
-  { x: 102, y: 158 },
-  { x: 58, y: 212 },
-  { x: 244, y: 232 }
+  { x: 180, y: 82 },  // 0 — topo central (vale do coração)
+  { x: 215, y: 44 },  // 1 — lobo direito (alto)
+  { x: 268, y: 50 },  // 2 — lobo direito (curva exterior)
+  { x: 290, y: 98 },  // 3 — lado direito (largo)
+  { x: 258, y: 143 }, // 4 — lado direito (descida)
+  { x: 215, y: 176 }, // 5 — lado direito (base)
+  { x: 180, y: 218 }, // 6 — ponta inferior do coração
+  { x: 145, y: 176 }, // 7 — lado esquerdo (base)
+  { x: 102, y: 143 }, // 8 — lado esquerdo (descida)
+  { x: 70, y: 98 },   // 9 — lado esquerdo (largo)
+  { x: 92, y: 50 },   // 10 — lobo esquerdo (curva exterior)
+  { x: 145, y: 44 }   // 11 — lobo esquerdo (alto)
 ];
 
 const CONNECTIONS = [
-  [0, 1], [1, 2], [2, 3], [3, 4], [4, 5],
-  [5, 6], [6, 7], [7, 2], [7, 8], [8, 9],
-  [9, 0], [9, 10], [8, 11], [11, 6]
+  [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6],
+  [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 0]
 ];
 
 export function initConstellation() {
