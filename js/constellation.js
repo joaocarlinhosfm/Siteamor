@@ -1,4 +1,5 @@
 import { getData } from './store.js';
+import { animateSwap, prefersReducedMotion } from './utils.js';
 
 const LEGACY_STORAGE_KEY = 'joao_amanda_lit_stars_v1';
 
@@ -32,7 +33,6 @@ export function initConstellation() {
   const secretTitle = document.getElementById('secret-title');
   const secretBody = document.getElementById('secret-body');
 
-  // Limpa qualquer estado antigo bloqueado permanentemente em localStorage para o céu começar apagado a cada visita
   try {
     localStorage.removeItem(LEGACY_STORAGE_KEY);
   } catch {
@@ -42,20 +42,19 @@ export function initConstellation() {
   let litSet = new Set();
   let lastActive = null;
   let builtCount = -1;
-  let swapTimer = null;
 
   function setReasonText(nextText, animate = false) {
     if (!animate || reasonEl.textContent === nextText) {
       reasonEl.textContent = nextText;
       return;
     }
-
-    window.clearTimeout(swapTimer);
-    reasonEl.classList.add('is-swapping');
-    swapTimer = window.setTimeout(() => {
-      reasonEl.textContent = nextText;
-      reasonEl.classList.remove('is-swapping');
-    }, 160);
+    animateSwap(
+      reasonEl,
+      () => {
+        reasonEl.textContent = nextText;
+      },
+      { duration: 220, offsetY: 4 }
+    );
   }
 
   function buildSVG(total) {
@@ -109,7 +108,7 @@ export function initConstellation() {
       node.classList.toggle('is-current', isCurrent);
       node.setAttribute('aria-pressed', String(isLit));
 
-      if (idx === rippledIndex) {
+      if (idx === rippledIndex && !prefersReducedMotion()) {
         node.classList.remove('is-rippling');
         void node.getBoundingClientRect();
         node.classList.add('is-rippling');
@@ -166,10 +165,20 @@ export function initConstellation() {
   });
 
   svg.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
     const node = e.target.closest('.star-node');
     if (!node) return;
-    e.preventDefault();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      activateStar(Number(node.dataset.starIndex));
+    } else if (e.key === ' ') {
+      e.preventDefault();
+    }
+  });
+
+  svg.addEventListener('keyup', (e) => {
+    if (e.key !== ' ') return;
+    const node = e.target.closest('.star-node');
+    if (!node) return;
     activateStar(Number(node.dataset.starIndex));
   });
 

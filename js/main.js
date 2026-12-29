@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const nightSky = initNightSky();
   const timeline = initTimeline();
   const places = initPlaces({
-    onOpenChapter: (chapterId) => timeline.openChapterById(chapterId)
+    onOpenChapter: (chapterId, originEl) => timeline.openChapterById(chapterId, originEl)
   });
   const constellation = initConstellation();
   const heartbeat = initHeartbeat();

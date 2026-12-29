@@ -1,6 +1,8 @@
 import { getData } from './store.js';
+import { prefersReducedMotion } from './utils.js';
 
 const HOLD_DURATION_MS = 2600;
+const RELEASE_DURATION_MS = 380;
 const BEAT_INTERVAL_MS = 833; // ~72 bpm
 
 export function initHeartbeat() {
@@ -21,14 +23,18 @@ export function initHeartbeat() {
 
   let holding = false;
   let unlocked = false;
+  let currentRatio = 0;
   let holdStart = 0;
   let rafId = 0;
+  let releaseRafId = 0;
   let beatTimer = 0;
 
   function triggerLubDub() {
-    stageEl.classList.remove('is-beat');
-    void stageEl.offsetWidth;
-    stageEl.classList.add('is-beat');
+    if (!prefersReducedMotion()) {
+      stageEl.classList.remove('is-beat');
+      void stageEl.offsetWidth;
+      stageEl.classList.add('is-beat');
+    }
     if (navigator.vibrate) {
       try {
         navigator.vibrate([24, 105, 38]);
@@ -39,8 +45,8 @@ export function initHeartbeat() {
   }
 
   function setProgress(ratio) {
-    const clamped = Math.max(0, Math.min(1, ratio));
-    const offset = circumference * (1 - clamped);
+    currentRatio = Math.max(0, Math.min(1, ratio));
+    const offset = circumference * (1 - currentRatio);
     ringEl.style.strokeDashoffset = `${offset.toFixed(1)}`;
   }
 
@@ -49,6 +55,7 @@ export function initHeartbeat() {
     unlocked = true;
     window.clearInterval(beatTimer);
     if (rafId) cancelAnimationFrame(rafId);
+    if (releaseRafId) cancelAnimationFrame(releaseRafId);
     setProgress(1);
     stageEl.classList.remove('is-holding');
     stageEl.classList.add('is-unlocked');
@@ -79,8 +86,13 @@ export function initHeartbeat() {
   function startHold(e) {
     if (e.type === 'pointerdown' && e.button && e.button !== 0) return;
     if (holding) return;
+    if (releaseRafId) {
+      cancelAnimationFrame(releaseRafId);
+      releaseRafId = 0;
+    }
     holding = true;
-    holdStart = performance.now();
+    const baseRatio = unlocked ? 0 : currentRatio;
+    holdStart = performance.now() - baseRatio * HOLD_DURATION_MS;
     stageEl.classList.add('is-holding');
     statusEl.textContent = 'A bater ao teu ritmo…';
 
@@ -88,6 +100,29 @@ export function initHeartbeat() {
     window.clearInterval(beatTimer);
     beatTimer = window.setInterval(triggerLubDub, BEAT_INTERVAL_MS);
     rafId = requestAnimationFrame(tick);
+  }
+
+  function easeOutRelease(fromRatio) {
+    if (prefersReducedMotion() || fromRatio <= 0.01) {
+      setProgress(0);
+      return;
+    }
+    const duration = Math.max(140, RELEASE_DURATION_MS * fromRatio);
+    const startAt = performance.now();
+
+    function stepRelease(now) {
+      if (holding || unlocked) return;
+      const t = Math.min(1, (now - startAt) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setProgress(fromRatio * (1 - eased));
+      if (t < 1) {
+        releaseRafId = requestAnimationFrame(stepRelease);
+      } else {
+        releaseRafId = 0;
+      }
+    }
+
+    releaseRafId = requestAnimationFrame(stepRelease);
   }
 
   function cancelHold() {
@@ -98,8 +133,8 @@ export function initHeartbeat() {
     stageEl.classList.remove('is-holding');
 
     if (!unlocked) {
-      setProgress(0);
       statusEl.textContent = 'Mantém premido até completar o anel';
+      easeOutRelease(currentRatio);
     } else {
       setProgress(1);
       statusEl.textContent = 'Sempre ao teu ritmo';

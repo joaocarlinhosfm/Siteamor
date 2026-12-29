@@ -1,4 +1,5 @@
 import { getData } from './store.js';
+import { prefersReducedMotion, syncSurfaceInert } from './utils.js';
 
 export function initGate({ onBeforeUnlock, onUnlock }) {
   const gateEl = document.getElementById('gate');
@@ -46,16 +47,19 @@ export function initGate({ onBeforeUnlock, onUnlock }) {
     hintEl.textContent = replies[dodgeCount % replies.length];
     dodgeCount += 1;
 
+    if (prefersReducedMotion()) return;
+
     const offsetX = Math.round((Math.random() - 0.5) * 144);
     const offsetY = Math.round((Math.random() - 0.5) * 72);
     actionsEl.style.setProperty('--dodge-x', `${offsetX}px`);
     actionsEl.style.setProperty('--dodge-y', `${offsetY}px`);
 
-    const yesScale = Math.min(1 + dodgeCount * 0.045, 1.18);
+    const yesScale = Math.min(1 + dodgeCount * 0.04, 1.14);
     actionsEl.style.setProperty('--yes-scale', String(yesScale));
   }
 
   function spawnYesParticles() {
+    if (prefersReducedMotion()) return;
     const dots = [];
     for (let i = 0; i < 12; i += 1) {
       const dot = document.createElement('span');
@@ -76,13 +80,21 @@ export function initGate({ onBeforeUnlock, onUnlock }) {
 
     if (step === 1) {
       isTransitioning = true;
+      if (prefersReducedMotion()) {
+        step = 2;
+        renderStep();
+        isTransitioning = false;
+        yesBtn.focus({ preventScroll: true });
+        return;
+      }
       innerEl.classList.add('is-switching');
       window.setTimeout(() => {
         step = 2;
         renderStep();
         innerEl.classList.remove('is-switching');
         isTransitioning = false;
-      }, 210);
+        yesBtn.focus({ preventScroll: true });
+      }, 200);
       return;
     }
 
@@ -94,17 +106,24 @@ export function initGate({ onBeforeUnlock, onUnlock }) {
       onBeforeUnlock();
     }
 
+    const revealDelay = prefersReducedMotion() ? 30 : 200;
+    const cleanupDelay = prefersReducedMotion() ? 30 : 340;
+
     window.setTimeout(() => {
       document.body.classList.remove('gate-locked');
       gateEl.classList.add('is-hidden');
+      syncSurfaceInert();
       if (typeof onUnlock === 'function') {
         onUnlock();
       }
       window.setTimeout(() => {
         gateEl.hidden = true;
         isTransitioning = false;
-      }, 450);
-    }, 240);
+        syncSurfaceInert();
+        const heroCta = document.getElementById('hero-cta');
+        if (heroCta) heroCta.focus({ preventScroll: true });
+      }, cleanupDelay);
+    }, revealDelay);
   });
 
   function show() {
@@ -115,11 +134,16 @@ export function initGate({ onBeforeUnlock, onUnlock }) {
     renderStep();
     gateEl.classList.remove('is-hidden');
     gateEl.hidden = false;
+    syncSurfaceInert();
+    requestAnimationFrame(() => {
+      yesBtn.focus({ preventScroll: true });
+    });
   }
 
   function hideImmediate() {
     gateEl.hidden = true;
     document.body.classList.remove('gate-locked');
+    syncSurfaceInert();
   }
 
   renderStep();

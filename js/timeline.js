@@ -1,5 +1,5 @@
 import { getData } from './store.js';
-import { escapeHtml, safeCssUrl, chevronRightSvg } from './utils.js';
+import { escapeHtml, safeCssUrl, chevronRightSvg, openOverlayModal, closeOverlayModal } from './utils.js';
 
 export function getChapterPhotos(chapter) {
   if (Array.isArray(chapter.photos) && chapter.photos.length > 0) {
@@ -297,21 +297,20 @@ export function initTimeline() {
     };
   }
 
-  function openChapter(chapter) {
+  function openChapter(chapter, originEl = null) {
     renderModalMedia(chapter);
     modalMeta.innerHTML = renderChapterMetaMarkup(chapter);
     modalTitle.textContent = chapter.title;
     modalBody.textContent = chapter.body;
 
-    modal.setAttribute('aria-hidden', 'false');
-    modal.classList.add('is-open');
-    document.body.classList.add('modal-open');
+    const cardOrigin =
+      originEl ||
+      chaptersList.querySelector(`[data-chapter-id="${CSS.escape(chapter.id)}"]`);
+    openOverlayModal(modal, { focusTarget: modalClose, originEl: cardOrigin });
   }
 
   function closeChapter() {
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('modal-open');
+    closeOverlayModal(modal);
     if (typeof cleanupCarousel === 'function') {
       cleanupCarousel();
       cleanupCarousel = null;
@@ -328,7 +327,7 @@ export function initTimeline() {
       editHandler(chapter.id);
       return;
     }
-    openChapter(chapter);
+    openChapter(chapter, card);
   });
 
   modalClose.addEventListener('click', closeChapter);
@@ -393,9 +392,9 @@ export function initTimeline() {
     observeRevealElements: () => {
       document.querySelectorAll('.reveal-text').forEach((el) => observer.observe(el));
     },
-    openChapterById: (id) => {
+    openChapterById: (id, originEl = null) => {
       const ch = getData().chapters.find((c) => c.id === id);
-      if (ch) openChapter(ch);
+      if (ch) openChapter(ch, originEl);
     }
   };
 }

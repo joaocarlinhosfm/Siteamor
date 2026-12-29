@@ -8,7 +8,7 @@ import {
 import { getChapterPhotos } from './timeline.js';
 import { PORTUGAL_PRESETS, renderPortugalBaseMarkup } from './places.js';
 import { getNormalizedVouchers } from './letter.js';
-import { escapeHtml as escapeAttr, safeCssUrl } from './utils.js';
+import { escapeHtml as escapeAttr, safeCssUrl, openOverlayModal, closeOverlayModal } from './utils.js';
 
 const ICON_UP = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>`;
 const ICON_DOWN = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
@@ -215,22 +215,21 @@ export function initEditor({ timeline, places, dreams, capsules, scratch }) {
 
   function openSheet(name, options = {}) {
     stopAnyRecording();
+    const wasAlreadyOpen = modal.classList.contains('is-open');
     activeSheet = name;
-    modal.setAttribute('aria-hidden', 'false');
-    modal.classList.add('is-open');
-    document.body.classList.add('modal-open');
     syncDockActive();
     renderSheet(options);
     sheetBody.scrollTop = 0;
+    if (!wasAlreadyOpen) {
+      openOverlayModal(modal);
+    }
   }
 
   function closeSheet() {
     stopAnyRecording();
     activeSheet = null;
     editingItemId = null;
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('modal-open');
+    closeOverlayModal(modal);
     syncDockActive();
   }
 

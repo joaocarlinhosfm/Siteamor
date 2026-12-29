@@ -1,5 +1,10 @@
 import { getData } from './store.js';
-import { escapeHtml } from './utils.js';
+import {
+  escapeHtml,
+  prefersReducedMotion,
+  openOverlayModal,
+  closeOverlayModal
+} from './utils.js';
 
 const SLIDE_DURATION_MS = 6500;
 
@@ -62,127 +67,168 @@ function getStatsSnapshot() {
   };
 }
 
-function downloadStoryCardPng(stats) {
-  const W = 1080;
-  const H = 1920;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
+let isExportingPng = false;
 
-  // Fundo noturno
-  ctx.fillStyle = '#07090E';
-  ctx.fillRect(0, 0, W, H);
-
-  // Brilho radial âmbar
-  const glow = ctx.createRadialGradient(W / 2, H * 0.36, 40, W / 2, H * 0.36, 680);
-  glow.addColorStop(0, 'rgba(229, 180, 116, 0.22)');
-  glow.addColorStop(0.55, 'rgba(26, 36, 60, 0.24)');
-  glow.addColorStop(1, 'rgba(7, 9, 14, 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
-
-  // Estrelas determinísticas
-  for (let i = 0; i < 110; i += 1) {
-    const sx = ((i * 197 + 83) % (W - 140)) + 70;
-    const sy = ((i * 313 + 127) % (H - 160)) + 80;
-    const sr = (i % 3) * 0.9 + 1.1;
-    ctx.beginPath();
-    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-    ctx.fillStyle = i % 5 === 0 ? 'rgba(229, 180, 116, 0.72)' : 'rgba(245, 242, 235, 0.45)';
-    ctx.fill();
+async function ensureCanvasFontsLoaded() {
+  if (!document.fonts) return;
+  try {
+    if (typeof document.fonts.load === 'function') {
+      await Promise.allSettled([
+        document.fonts.load('600 104px "Cormorant Garamond"'),
+        document.fonts.load('italic 500 44px "Cormorant Garamond"'),
+        document.fonts.load('600 68px "Plus Jakarta Sans"'),
+        document.fonts.load('500 30px "Plus Jakarta Sans"'),
+        document.fonts.load('400 32px "Plus Jakarta Sans"')
+      ]);
+    }
+    if (document.fonts.ready) {
+      await document.fonts.ready;
+    }
+  } catch {
+    // Segue com fontes de fallback caso indisponível offline
   }
+}
 
-  // Moldura editorial dupla
-  ctx.strokeStyle = 'rgba(229, 180, 116, 0.38)';
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(56, 56, W - 112, H - 112);
-  ctx.strokeStyle = 'rgba(245, 242, 235, 0.1)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(74, 74, W - 148, H - 148);
+async function downloadStoryCardPng(stats) {
+  if (isExportingPng) return;
+  isExportingPng = true;
 
-  // Topo
-  ctx.fillStyle = '#E5B474';
-  ctx.textAlign = 'center';
-  ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText(stats.badge, W / 2, 210);
+  try {
+    await ensureCanvasFontsLoaded();
 
-  ctx.fillStyle = '#F5F2EB';
-  ctx.font = '600 104px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(stats.title, W / 2, 340);
+    const W = 1080;
+    const H = 1920;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#9EA6B8';
-  ctx.font = '400 32px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText(`Desde ${stats.formattedStart}`, W / 2, 410);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W, H);
 
-  // 3 Caixas de estatísticas
-  const metrics = [
-    { val: stats.totalDays.toLocaleString('pt-PT'), label: 'dias lado a lado' },
-    { val: String(stats.places.length), label: 'lugares especiais no mapa' },
-    { val: String(stats.doneDreams.length), label: 'sonhos já cumpridos' }
-  ];
+    // Fundo noturno
+    ctx.fillStyle = '#07090E';
+    ctx.fillRect(0, 0, W, H);
 
-  const boxW = W - 220;
-  const boxH = 195;
-  let curY = 500;
+    // Brilho radial âmbar
+    const glow = ctx.createRadialGradient(W / 2, H * 0.36, 40, W / 2, H * 0.36, 680);
+    glow.addColorStop(0, 'rgba(229, 180, 116, 0.22)');
+    glow.addColorStop(0.55, 'rgba(26, 36, 60, 0.24)');
+    glow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
 
-  metrics.forEach((m) => {
-    ctx.fillStyle = 'rgba(16, 20, 31, 0.86)';
-    ctx.strokeStyle = 'rgba(229, 180, 116, 0.32)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(110, curY, boxW, boxH, 28);
-    ctx.fill();
-    ctx.stroke();
+    // Estrelas determinísticas
+    for (let i = 0; i < 110; i += 1) {
+      const sx = ((i * 197 + 83) % (W - 140)) + 70;
+      const sy = ((i * 313 + 127) % (H - 160)) + 80;
+      const sr = (i % 3) * 0.9 + 1.1;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fillStyle = i % 5 === 0 ? 'rgba(229, 180, 116, 0.72)' : 'rgba(245, 242, 235, 0.45)';
+      ctx.fill();
+    }
 
+    // Moldura editorial dupla alinhada ao pixel
+    ctx.strokeStyle = 'rgba(229, 180, 116, 0.38)';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(56, 56, W - 112, H - 112);
+    ctx.strokeStyle = 'rgba(245, 242, 235, 0.1)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(74.5, 74.5, W - 149, H - 149);
+
+    // Topo
     ctx.fillStyle = '#E5B474';
-    ctx.font = '600 68px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText(m.val, W / 2, curY + 98);
+    ctx.textAlign = 'center';
+    ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(stats.badge, W / 2, 210);
 
     ctx.fillStyle = '#F5F2EB';
-    ctx.font = '500 30px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText(m.label, W / 2, curY + 150);
+    ctx.font = '600 104px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(stats.title, W / 2, 340);
 
-    curY += boxH + 34;
-  });
+    ctx.fillStyle = '#9EA6B8';
+    ctx.font = '400 32px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(`Desde ${stats.formattedStart}`, W / 2, 410);
 
-  // Lugares visitados
-  const placeNames = stats.places.map((p) => p.name).join(', ');
-  ctx.fillStyle = '#9EA6B8';
-  ctx.font = '400 26px "Plus Jakarta Sans", system-ui, sans-serif';
-  const placeLines = wrapCanvasText(ctx, placeNames, W - 240).slice(0, 2);
-  placeLines.forEach((line, i) => {
-    ctx.fillText(line, W / 2, 1255 + i * 38);
-  });
+    // 3 Caixas de estatísticas
+    const metrics = [
+      { val: stats.totalDays.toLocaleString('pt-PT'), label: 'dias lado a lado' },
+      { val: String(stats.places.length), label: 'lugares especiais no mapa' },
+      { val: String(stats.doneDreams.length), label: 'sonhos já cumpridos' }
+    ];
 
-  // Desejo para o futuro
-  ctx.fillStyle = '#E5B474';
-  ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Para os próximos capítulos', W / 2, 1410);
+    const boxW = W - 220;
+    const boxH = 195;
+    let curY = 500;
 
-  ctx.fillStyle = '#F5F2EB';
-  ctx.font = 'italic 500 44px "Cormorant Garamond", Georgia, serif';
-  const wishLines = wrapCanvasText(ctx, `“${stats.nextWish}”`, W - 220).slice(0, 4);
-  wishLines.forEach((line, i) => {
-    ctx.fillText(line, W / 2, 1480 + i * 58);
-  });
+    metrics.forEach((m) => {
+      ctx.fillStyle = 'rgba(16, 20, 31, 0.86)';
+      ctx.strokeStyle = 'rgba(229, 180, 116, 0.32)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(110, curY, boxW, boxH, 28);
+      ctx.fill();
+      ctx.stroke();
 
-  // Assinatura final
-  ctx.fillStyle = '#9EA6B8';
-  ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Feito pelo João para a Amanda', W / 2, H - 115);
+      ctx.fillStyle = '#E5B474';
+      ctx.font = '600 68px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(m.val, W / 2, curY + 98);
 
-  canvas.toBlob((blob) => {
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'joao-e-amanda-wrapped.png';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-  }, 'image/png');
+      ctx.fillStyle = '#F5F2EB';
+      ctx.font = '500 30px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(m.label, W / 2, curY + 150);
+
+      curY += boxH + 34;
+    });
+
+    // Lugares visitados
+    const placeNames = stats.places.map((p) => p.name).join(', ');
+    ctx.fillStyle = '#9EA6B8';
+    ctx.font = '400 26px "Plus Jakarta Sans", system-ui, sans-serif';
+    const placeLines = wrapCanvasText(ctx, placeNames, W - 240).slice(0, 2);
+    placeLines.forEach((line, i) => {
+      ctx.fillText(line, W / 2, 1255 + i * 38);
+    });
+
+    // Desejo para o futuro
+    ctx.fillStyle = '#E5B474';
+    ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText('Para os próximos capítulos', W / 2, 1410);
+
+    ctx.fillStyle = '#F5F2EB';
+    ctx.font = 'italic 500 44px "Cormorant Garamond", Georgia, serif';
+    const wishLines = wrapCanvasText(ctx, `“${stats.nextWish}”`, W - 220).slice(0, 4);
+    wishLines.forEach((line, i) => {
+      ctx.fillText(line, W / 2, 1480 + i * 58);
+    });
+
+    // Assinatura final
+    ctx.fillStyle = '#9EA6B8';
+    ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText('Feito pelo João para a Amanda', W / 2, H - 115);
+
+    ctx.restore();
+
+    await new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'joao-e-amanda-wrapped.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+        resolve();
+      }, 'image/png');
+    });
+  } finally {
+    isExportingPng = false;
+  }
 }
 
 export function initWrapped() {
@@ -193,14 +239,19 @@ export function initWrapped() {
   const stageEl = document.getElementById('wrapped-slide-stage');
   const prevBtn = document.getElementById('wrapped-prev');
   const nextBtn = document.getElementById('wrapped-next');
+  const pauseBtn = document.getElementById('wrapped-pause');
   const closeBtn = document.getElementById('wrapped-close');
 
   if (!openBtn || !modal || !stageEl) return { refresh: () => {} };
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pauseIcon = pauseBtn ? pauseBtn.querySelector('.wrapped-icon-pause') : null;
+  const playIcon = pauseBtn ? pauseBtn.querySelector('.wrapped-icon-play') : null;
+
   const TOTAL_SLIDES = 5;
   let slideIdx = 0;
   let isOpen = false;
+  let isPaused = false;
+  let currentRatio = 0;
   let slideStart = 0;
   let rafId = 0;
 
@@ -211,6 +262,18 @@ export function initWrapped() {
     }
   }
 
+  function syncPauseBtnUI() {
+    if (!pauseBtn) return;
+    const autoRuns = !prefersReducedMotion() && slideIdx < TOTAL_SLIDES - 1;
+    pauseBtn.hidden = !autoRuns;
+    pauseBtn.setAttribute(
+      'aria-label',
+      isPaused ? 'Retomar avanço automático' : 'Pausar avanço automático'
+    );
+    if (pauseIcon) pauseIcon.hidden = isPaused;
+    if (playIcon) playIcon.hidden = !isPaused;
+  }
+
   function buildBars() {
     barsEl.innerHTML = Array.from({ length: TOTAL_SLIDES }, (_, i) => `
       <span class="wrapped-bar">
@@ -219,11 +282,12 @@ export function initWrapped() {
     `).join('');
   }
 
-  function updateBarsProgress(currentRatio = 0) {
+  function updateBarsProgress(ratio = 0) {
+    currentRatio = Math.max(0, Math.min(1, ratio));
     barsEl.querySelectorAll('[data-bar-fill]').forEach((fill, i) => {
       let scale = 0;
       if (i < slideIdx) scale = 1;
-      else if (i === slideIdx) scale = Math.max(0, Math.min(1, currentRatio));
+      else if (i === slideIdx) scale = currentRatio;
       fill.style.transform = `scaleX(${scale.toFixed(3)})`;
     });
   }
@@ -248,7 +312,7 @@ export function initWrapped() {
         <div class="wrapped-slide">
           <span class="wrapped-kicker">O Nosso Mapa</span>
           <h3 class="wrapped-heading">${stats.places.length} ${stats.places.length === 1 ? 'lugar onde fomos felizes' : 'lugares onde fomos felizes'}</h3>
-          <ul class="wrapped-chips">${placesMarkup}</ul>
+          <ul class="wrapped-chips" role="list">${placesMarkup}</ul>
           <p class="wrapped-lead">Cada quilómetro valeu a pena só pela tua companhia.</p>
         </div>
       `;
@@ -299,11 +363,13 @@ export function initWrapped() {
     if (nextBtn) {
       nextBtn.textContent = slideIdx === TOTAL_SLIDES - 1 ? 'Concluir' : 'Seguinte';
     }
+    syncPauseBtnUI();
   }
 
   function stepTimer(now) {
-    if (!isOpen) return;
-    if (reducedMotion || slideIdx === TOTAL_SLIDES - 1) {
+    rafId = 0;
+    if (!isOpen || isPaused) return;
+    if (prefersReducedMotion() || slideIdx === TOTAL_SLIDES - 1) {
       updateBarsProgress(1);
       return;
     }
@@ -317,8 +383,26 @@ export function initWrapped() {
     rafId = requestAnimationFrame(stepTimer);
   }
 
+  function togglePause() {
+    if (!isOpen || prefersReducedMotion() || slideIdx === TOTAL_SLIDES - 1) return;
+    isPaused = !isPaused;
+    syncPauseBtnUI();
+    if (isPaused) {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    } else {
+      slideStart = performance.now() - currentRatio * SLIDE_DURATION_MS;
+      rafId = requestAnimationFrame(stepTimer);
+    }
+  }
+
   function goToSlide(next) {
-    if (rafId) cancelAnimationFrame(rafId);
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
     if (next >= TOTAL_SLIDES) {
       closeWrapped();
       return;
@@ -326,29 +410,33 @@ export function initWrapped() {
     slideIdx = Math.max(0, next);
     renderSlide();
     slideStart = performance.now();
-    updateBarsProgress(reducedMotion || slideIdx === TOTAL_SLIDES - 1 ? 1 : 0);
-    rafId = requestAnimationFrame(stepTimer);
+    updateBarsProgress(prefersReducedMotion() || slideIdx === TOTAL_SLIDES - 1 ? 1 : 0);
+    if (!isPaused) {
+      rafId = requestAnimationFrame(stepTimer);
+    }
   }
 
   function openWrapped() {
     isOpen = true;
+    isPaused = false;
     buildBars();
-    modal.setAttribute('aria-hidden', 'false');
-    modal.classList.add('is-open');
-    document.body.classList.add('modal-open');
+    openOverlayModal(modal, { focusTarget: closeBtn, originEl: openBtn });
     goToSlide(0);
   }
 
   function closeWrapped() {
     isOpen = false;
-    if (rafId) cancelAnimationFrame(rafId);
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('modal-open');
+    isPaused = false;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    closeOverlayModal(modal);
   }
 
   openBtn.addEventListener('click', openWrapped);
   closeBtn.addEventListener('click', closeWrapped);
+  if (pauseBtn) pauseBtn.addEventListener('click', togglePause);
   prevBtn.addEventListener('click', () => goToSlide(slideIdx - 1));
   nextBtn.addEventListener('click', () => goToSlide(slideIdx + 1));
 

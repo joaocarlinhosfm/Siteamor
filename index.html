@@ -133,8 +133,8 @@
         </div>
       </div>
 
-      <div class="counter-grid" id="counter-grid" aria-live="polite"></div>
-      <p class="counter-caption" id="counter-caption" hidden></p>
+      <div class="counter-grid" id="counter-grid"></div>
+      <p class="counter-caption" id="counter-caption" aria-live="polite" hidden></p>
 
       <div class="wrapped-cta-wrap">
         <button class="btn-ghost wrapped-trigger-btn" id="wrapped-open-btn" type="button">
@@ -463,7 +463,7 @@
         <div class="vault-field-group" id="vault-field-group">
           <label class="vault-label" for="vault-input">Código de 4 dígitos</label>
           <form class="vault-form" id="vault-form">
-            <input class="vault-input" id="vault-input" type="tel" inputmode="numeric" maxlength="4" placeholder="Código" autocomplete="off">
+            <input class="vault-input" id="vault-input" type="tel" inputmode="numeric" maxlength="4" placeholder="Código" autocomplete="off" aria-describedby="vault-hint vault-error">
             <button class="btn-primary" id="vault-submit-btn" type="submit">Desbloquear</button>
           </form>
         </div>
@@ -496,6 +496,15 @@
     <div class="wrapped-shell">
       <div class="wrapped-top">
         <div class="wrapped-bars" id="wrapped-bars" aria-hidden="true"></div>
+        <button class="wrapped-pause-btn" id="wrapped-pause" type="button" aria-label="Pausar avanço automático">
+          <svg class="wrapped-icon-pause" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="5" width="4" height="14" rx="1"/>
+            <rect x="14" y="5" width="4" height="14" rx="1"/>
+          </svg>
+          <svg class="wrapped-icon-play" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+            <path d="M8 5.5v13l11-6.5-11-6.5Z"/>
+          </svg>
+        </button>
         <button class="wrapped-close-btn" id="wrapped-close" type="button" aria-label="Fechar retrospetiva">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 6 6 18"/>

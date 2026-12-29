@@ -1,5 +1,5 @@
 import { getData } from './store.js';
-import { escapeHtml, buildWhatsAppUrl, chevronRightSvg } from './utils.js';
+import { escapeHtml, buildWhatsAppUrl, chevronRightSvg, openOverlayModal, closeOverlayModal } from './utils.js';
 
 const OPENED_STORAGE_KEY = 'joao_amanda_opened_capsules_v1';
 
@@ -139,7 +139,7 @@ export function initCapsules() {
       .join('');
   }
 
-  function openCapsuleModal(capsule, { markRead = true } = {}) {
+  function openCapsuleModal(capsule, { markRead = true, originId = null } = {}) {
     if (markRead) {
       openedSet.add(capsule.id);
       saveOpened();
@@ -165,15 +165,14 @@ export function initCapsules() {
       .map((p) => `<p class="capsule-paragraph">${escapeHtml(p)}</p>`)
       .join('');
 
-    modal.setAttribute('aria-hidden', 'false');
-    modal.classList.add('is-open');
-    document.body.classList.add('modal-open');
+    const targetOrigin = originId
+      ? gridEl.querySelector(`[data-capsule-id="${CSS.escape(originId)}"]`)
+      : null;
+    openOverlayModal(modal, { focusTarget: modalClose, originEl: targetOrigin });
   }
 
   function closeCapsuleModal() {
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('modal-open');
+    closeOverlayModal(modal);
   }
 
   gridEl.addEventListener('click', (e) => {
@@ -197,7 +196,7 @@ export function initCapsules() {
       return;
     }
 
-    openCapsuleModal(capsule, { markRead: true });
+    openCapsuleModal(capsule, { markRead: true, originId: capsule.id });
   });
 
   modalClose.addEventListener('click', closeCapsuleModal);

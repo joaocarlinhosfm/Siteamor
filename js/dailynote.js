@@ -1,4 +1,5 @@
 import { getData } from './store.js';
+import { animateSwap } from './utils.js';
 
 export function initDailyNote() {
   const badgeEl = document.getElementById('daily-note-badge');
@@ -16,7 +17,7 @@ export function initDailyNote() {
     return utcDays % total;
   }
 
-  function render(animate = false) {
+  function applyContent() {
     const notes = (getData().dailyNotes || []).filter(Boolean);
     if (!notes.length) {
       textEl.textContent = 'Continuas a ser a minha pessoa favorita todos os dias.';
@@ -33,13 +34,15 @@ export function initDailyNote() {
           : `Bilhete ${idx + 1} de ${notes.length}`;
     }
 
-    if (animate) {
-      cardEl.classList.remove('is-flipping');
-      void cardEl.offsetWidth;
-      cardEl.classList.add('is-flipping');
-    }
-
     textEl.textContent = `“${notes[idx]}”`;
+  }
+
+  function render(animate = false) {
+    if (animate) {
+      animateSwap(textEl, applyContent, { duration: 220, offsetY: 5 });
+    } else {
+      applyContent();
+    }
   }
 
   if (nextBtn) {

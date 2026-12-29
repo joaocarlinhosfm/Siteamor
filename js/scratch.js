@@ -14,16 +14,22 @@ export function initScratchCards() {
     activeObservers = [];
   }
 
-  function paintGoldFoil(canvas, categoryText) {
+  function paintGoldFoil(canvas, categoryText, previousStrokes = []) {
     const rect = canvas.getBoundingClientRect();
     const width = Math.max(220, Math.round(rect.width || 300));
     const height = Math.max(150, Math.round(rect.height || 184));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Suporta nitidez total 3x em ecrãs Retina modernos (D3motion §8)
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
 
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
 
     const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
 
@@ -37,13 +43,13 @@ export function initScratchCards() {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
-    // Moldura interior subtil
+    // Moldura interior alinhada ao pixel físico (D3motion §8: snap stationary hairlines)
     ctx.strokeStyle = 'rgba(24, 16, 6, 0.24)';
     ctx.lineWidth = 1;
-    ctx.strokeRect(12, 12, width - 24, height - 24);
+    ctx.strokeRect(12.5, 12.5, width - 25, height - 25);
 
-    // Categoria e ação direta (sem caixa alta gritante)
-    ctx.fillStyle = 'rgba(20, 14, 6, 0.72)';
+    // Categoria e ação direta
+    ctx.fillStyle = 'rgba(20, 14, 6, 0.74)';
     ctx.font = '500 12px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(String(categoryText || 'Encontro surpresa'), width / 2, height / 2 - 12);
@@ -52,7 +58,26 @@ export function initScratchCards() {
     ctx.font = '600 20px "Cormorant Garamond", Georgia, serif';
     ctx.fillText('Raspa para descobrir', width / 2, height / 2 + 13);
 
-    return { ctx, width, height };
+    // Reproduz traços normalizados já raspados caso o viewport redimensione a meio da interação
+    if (previousStrokes.length > 0) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = 34;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const stroke of previousStrokes) {
+        ctx.beginPath();
+        if (stroke.type === 'dot') {
+          ctx.arc(stroke.ux * width, stroke.uy * height, 17, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.moveTo(stroke.ux0 * width, stroke.uy0 * height);
+          ctx.lineTo(stroke.ux1 * width, stroke.uy1 * height);
+          ctx.stroke();
+        }
+      }
+    }
+
+    return { ctx, width, height, dpr };
   }
 
   function mountScratchInteraction(cardEl, item) {
@@ -61,8 +86,9 @@ export function initScratchCards() {
     const recoverBtn = cardEl.querySelector('[data-recover-scratch]');
     if (!canvas) return;
 
-    let foil = paintGoldFoil(canvas, item.category);
-    let lastSizeKey = `${foil.width}x${foil.height}`;
+    const strokes = [];
+    let foil = paintGoldFoil(canvas, item.category, strokes);
+    let lastSizeKey = `${foil.width}x${foil.height}@${foil.dpr}`;
     let drawing = false;
     let lastX = 0;
     let lastY = 0;
@@ -75,21 +101,22 @@ export function initScratchCards() {
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        if (!done && scratchedDist === 0 && canvas.isConnected) {
-          foil = paintGoldFoil(canvas, item.category);
-          lastSizeKey = `${foil.width}x${foil.height}`;
+        if (!done && canvas.isConnected) {
+          foil = paintGoldFoil(canvas, item.category, strokes);
+          lastSizeKey = `${foil.width}x${foil.height}@${foil.dpr}`;
         }
       });
     }
 
     if (typeof ResizeObserver === 'function') {
       const ro = new ResizeObserver(() => {
-        if (done || scratchedDist > 0 || !canvas.isConnected) return;
+        if (done || !canvas.isConnected) return;
         const rect = canvas.getBoundingClientRect();
-        const nextKey = `${Math.round(rect.width)}x${Math.round(rect.height)}`;
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const nextKey = `${Math.round(rect.width)}x${Math.round(rect.height)}@${dpr}`;
         if (rect.width > 0 && nextKey !== lastSizeKey) {
-          foil = paintGoldFoil(canvas, item.category);
-          lastSizeKey = `${foil.width}x${foil.height}`;
+          foil = paintGoldFoil(canvas, item.category, strokes);
+          lastSizeKey = `${foil.width}x${foil.height}@${foil.dpr}`;
         }
       });
       ro.observe(cardEl);
@@ -113,10 +140,13 @@ export function initScratchCards() {
     function scratchAt(clientX, clientY, isStart = false) {
       if (done) return;
       const rect = canvas.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
+      if (!rect.width || !rect.height) return;
 
       const { ctx, width, height } = foil;
+      // Conversão explícita para coordenadas lógicas da cena (D3motion §6)
+      const x = ((clientX - rect.left) * width) / rect.width;
+      const y = ((clientY - rect.top) * height) / rect.height;
+
       ctx.globalCompositeOperation = 'destination-out';
       ctx.lineWidth = 34;
       ctx.lineCap = 'round';
@@ -126,11 +156,19 @@ export function initScratchCards() {
       if (isStart) {
         ctx.arc(x, y, 17, 0, Math.PI * 2);
         ctx.fill();
+        strokes.push({ type: 'dot', ux: x / width, uy: y / height });
         scratchedDist += 28;
       } else {
         ctx.moveTo(lastX, lastY);
         ctx.lineTo(x, y);
         ctx.stroke();
+        strokes.push({
+          type: 'seg',
+          ux0: lastX / width,
+          uy0: lastY / height,
+          ux1: x / width,
+          uy1: y / height
+        });
         scratchedDist += Math.hypot(x - lastX, y - lastY);
       }
 
@@ -159,7 +197,16 @@ export function initScratchCards() {
       scratchAt(e.clientX, e.clientY, false);
     });
 
-    const stopDraw = () => {
+    const stopDraw = (e) => {
+      if (drawing && e && e.pointerId !== undefined) {
+        try {
+          if (canvas.hasPointerCapture(e.pointerId)) {
+            canvas.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // Ignora
+        }
+      }
       drawing = false;
     };
     canvas.addEventListener('pointerup', stopDraw);
@@ -173,10 +220,11 @@ export function initScratchCards() {
       recoverBtn.addEventListener('click', () => {
         done = false;
         scratchedDist = 0;
+        strokes.length = 0;
         revealedSet.delete(item.id);
         cardEl.classList.remove('is-revealed');
-        foil = paintGoldFoil(canvas, item.category);
-        lastSizeKey = `${foil.width}x${foil.height}`;
+        foil = paintGoldFoil(canvas, item.category, strokes);
+        lastSizeKey = `${foil.width}x${foil.height}@${foil.dpr}`;
       });
     }
   }

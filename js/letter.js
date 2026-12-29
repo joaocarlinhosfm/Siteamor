@@ -1,5 +1,11 @@
 import { getData } from './store.js';
-import { escapeHtml, buildWhatsAppUrl } from './utils.js';
+import {
+  escapeHtml,
+  buildWhatsAppUrl,
+  prefersReducedMotion,
+  openOverlayModal,
+  closeOverlayModal
+} from './utils.js';
 
 const UNLOCKED_VOUCHERS_KEY = 'joao_amanda_unlocked_vouchers_v1';
 
@@ -81,6 +87,7 @@ export function initLetterAndVault({ audio } = {}) {
   // Estado do P.S. à luz de vela
   let psTravelDist = 0;
   let lastPsPoint = null;
+  let psDragging = false;
   let psWarmed = false;
 
   // Motor da nota de voz
@@ -116,6 +123,7 @@ export function initLetterAndVault({ audio } = {}) {
   function resetInvisiblePs() {
     psTravelDist = 0;
     lastPsPoint = null;
+    psDragging = false;
     psWarmed = false;
     if (psBox) {
       psBox.classList.remove('is-active-touch', 'is-warmed');
@@ -132,6 +140,8 @@ export function initLetterAndVault({ audio } = {}) {
   function markPsWarmed() {
     if (psWarmed || !psBox) return;
     psWarmed = true;
+    psDragging = false;
+    psBox.classList.remove('is-active-touch');
     psBox.classList.add('is-warmed');
     if (psHintEl) psHintEl.textContent = 'P.S. revelado';
     if (psToggleBtn) {
@@ -141,7 +151,7 @@ export function initLetterAndVault({ audio } = {}) {
   }
 
   if (psBox) {
-    const updateCandlePos = (clientX, clientY) => {
+    const updateCandlePos = (clientX, clientY, accumulate = false) => {
       const rect = psBox.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const pctX = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
@@ -149,32 +159,57 @@ export function initLetterAndVault({ audio } = {}) {
       psBox.style.setProperty('--candle-x', `${pctX.toFixed(1)}%`);
       psBox.style.setProperty('--candle-y', `${pctY.toFixed(1)}%`);
 
-      if (lastPsPoint) {
+      if (accumulate && lastPsPoint) {
         psTravelDist += Math.hypot(clientX - lastPsPoint.x, clientY - lastPsPoint.y);
-        if (psTravelDist >= 120) {
+        if (psTravelDist >= 115) {
           markPsWarmed();
         }
       }
-      lastPsPoint = { x: clientX, y: clientY };
+      if (accumulate) {
+        lastPsPoint = { x: clientX, y: clientY };
+      }
     };
 
     psBox.addEventListener('pointerdown', (e) => {
+      if (psWarmed) return;
+      psDragging = true;
       psBox.classList.add('is-active-touch');
       lastPsPoint = { x: e.clientX, y: e.clientY };
-      updateCandlePos(e.clientX, e.clientY);
+      try {
+        psBox.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignora
+      }
+      updateCandlePos(e.clientX, e.clientY, true);
     });
 
     psBox.addEventListener('pointermove', (e) => {
-      psBox.classList.add('is-active-touch');
-      updateCandlePos(e.clientX, e.clientY);
+      if (psWarmed) return;
+      if (psDragging) {
+        updateCandlePos(e.clientX, e.clientY, true);
+      } else if (e.pointerType === 'mouse') {
+        updateCandlePos(e.clientX, e.clientY, true);
+      }
     });
 
-    const endTouch = () => {
+    const endTouch = (e) => {
+      if (psDragging && e && e.pointerId !== undefined) {
+        try {
+          if (psBox.hasPointerCapture(e.pointerId)) {
+            psBox.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // Ignora
+        }
+      }
+      psDragging = false;
       lastPsPoint = null;
       psBox.classList.remove('is-active-touch');
     };
     psBox.addEventListener('pointerup', endTouch);
-    psBox.addEventListener('pointerleave', endTouch);
+    psBox.addEventListener('pointerleave', (e) => {
+      if (!psDragging) endTouch(e);
+    });
     psBox.addEventListener('pointercancel', endTouch);
   }
 
@@ -336,7 +371,7 @@ export function initLetterAndVault({ audio } = {}) {
           .map((v) => {
             const isCurrent = activeVoucher && v.id === activeVoucher.id;
             return `
-              <button class="vault-wallet-pill ${isCurrent ? 'is-active' : ''}" type="button" data-voucher-id="${escapeHtml(v.id)}">
+              <button class="vault-wallet-pill ${isCurrent ? 'is-active' : ''}" type="button" data-voucher-id="${escapeHtml(v.id)}" aria-pressed="${Boolean(isCurrent)}">
                 ${escapeHtml(v.title)}
               </button>
             `;
@@ -397,6 +432,7 @@ export function initLetterAndVault({ audio } = {}) {
   }
 
   function spawnWaxParticles() {
+    if (prefersReducedMotion()) return;
     const dots = [];
     for (let i = 0; i < 8; i += 1) {
       const dot = document.createElement('span');
@@ -416,6 +452,12 @@ export function initLetterAndVault({ audio } = {}) {
     clearOpenTimers();
     resetInvisiblePs();
 
+    if (prefersReducedMotion()) {
+      stageEl.hidden = true;
+      paperEl.hidden = false;
+      return;
+    }
+
     sealBtn.classList.add('is-cracked');
     spawnWaxParticles();
 
@@ -423,27 +465,27 @@ export function initLetterAndVault({ audio } = {}) {
       window.setTimeout(() => {
         sealBtn.classList.add('is-broken');
         envelopeEl.classList.add('is-opening');
-      }, 140)
+      }, 120)
     );
 
     openTimers.push(
       window.setTimeout(() => {
         envelopeEl.classList.add('is-letter-rising');
-      }, 320)
+      }, 240)
     );
 
     openTimers.push(
       window.setTimeout(() => {
-        stageEl.classList.add('is-fading');
-      }, 520)
+        envelopeEl.classList.add('is-handoff');
+      }, 380)
     );
 
     openTimers.push(
       window.setTimeout(() => {
         stageEl.hidden = true;
-        stageEl.classList.remove('is-fading');
+        envelopeEl.classList.remove('is-handoff');
         paperEl.hidden = false;
-      }, 680)
+      }, 500)
     );
   }
 
@@ -453,11 +495,13 @@ export function initLetterAndVault({ audio } = {}) {
     resetInvisiblePs();
     isOpening = false;
     paperEl.hidden = true;
-    envelopeEl.classList.remove('is-opening', 'is-letter-rising');
+    envelopeEl.classList.remove('is-opening', 'is-letter-rising', 'is-handoff');
     sealBtn.classList.remove('is-cracked', 'is-broken');
-    stageEl.classList.remove('is-fading');
     particlesEl.replaceChildren();
     stageEl.hidden = false;
+    requestAnimationFrame(() => {
+      sealBtn.focus({ preventScroll: true });
+    });
   }
 
   sealBtn.addEventListener('click', openLetter);
@@ -466,23 +510,18 @@ export function initLetterAndVault({ audio } = {}) {
   let tapCount = 0;
   let tapTimer = null;
 
-  function openVault() {
+  function openVault(originEl = null) {
     vaultError.textContent = '';
     vaultInput.value = '';
     vaultInput.classList.remove('is-shaking');
     renderVaultUI(false);
-    vaultModal.setAttribute('aria-hidden', 'false');
-    vaultModal.classList.add('is-open');
-    document.body.classList.add('modal-open');
-    if (vaultFieldGroup && !vaultFieldGroup.hidden) {
-      window.setTimeout(() => vaultInput.focus(), 160);
-    }
+    const focusTarget =
+      vaultFieldGroup && !vaultFieldGroup.hidden ? vaultInput : vaultClose;
+    openOverlayModal(vaultModal, { focusTarget, originEl });
   }
 
   function closeVault() {
-    vaultModal.classList.remove('is-open');
-    vaultModal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('modal-open');
+    closeOverlayModal(vaultModal);
   }
 
   brandTrigger.addEventListener('click', () => {
@@ -490,7 +529,7 @@ export function initLetterAndVault({ audio } = {}) {
     window.clearTimeout(tapTimer);
     if (tapCount >= 3) {
       tapCount = 0;
-      openVault();
+      openVault(brandTrigger);
       return;
     }
     tapTimer = window.setTimeout(() => {
@@ -498,7 +537,7 @@ export function initLetterAndVault({ audio } = {}) {
     }, 700);
   });
 
-  vaultOpenBtn.addEventListener('click', openVault);
+  vaultOpenBtn.addEventListener('click', () => openVault(vaultOpenBtn));
   vaultClose.addEventListener('click', closeVault);
   vaultModal.querySelector('.modal-backdrop').addEventListener('click', closeVault);
   window.addEventListener('keydown', (e) => {

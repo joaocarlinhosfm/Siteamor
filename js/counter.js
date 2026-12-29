@@ -1,5 +1,5 @@
 import { getData } from './store.js';
-import { getUrlParam, setUrlParam } from './utils.js';
+import { getUrlParam, setUrlParam, prefersReducedMotion, animateSwap } from './utils.js';
 
 const fullDateFormatter = new Intl.DateTimeFormat('pt-PT', {
   day: 'numeric',
@@ -141,32 +141,108 @@ export function initCounter() {
       const cell = document.createElement('div');
       cell.className = 'counter-cell';
 
-      const valueEl = document.createElement('span');
-      valueEl.className = 'counter-value';
-      valueEl.textContent = String(item.value);
+      const valueSlot = document.createElement('span');
+      valueSlot.className = 'counter-value';
+
+      const trackEl = document.createElement('span');
+      trackEl.className = 'counter-value-track';
+      const initialVal = String(item.value);
+      trackEl.textContent = initialVal;
+      valueSlot.appendChild(trackEl);
 
       const unitEl = document.createElement('span');
       unitEl.className = 'counter-unit';
       unitEl.textContent = item.label;
 
-      cell.append(valueEl, unitEl);
+      cell.append(valueSlot, unitEl);
       nodes.push(cell);
-      return { valueEl, unitEl };
+      return { valueSlot, trackEl, currentVal: initialVal, unitEl, anims: [] };
     });
     gridEl.replaceChildren(...nodes);
     renderedMode = mode;
   }
 
-  function syncCells(items, caption = '') {
+  function rollCellValue(ref, nextVal) {
+    if (ref.currentVal === nextVal) return;
+    ref.currentVal = nextVal;
+
+    ref.anims.forEach((a) => {
+      try {
+        a.cancel();
+      } catch {
+        // Ignora
+      }
+    });
+    ref.anims = [];
+
+    if (
+      prefersReducedMotion() ||
+      document.hidden ||
+      typeof ref.trackEl.animate !== 'function'
+    ) {
+      ref.valueSlot.replaceChildren(ref.trackEl);
+      ref.trackEl.textContent = nextVal;
+      return;
+    }
+
+    const oldTrack = ref.trackEl;
+    const newTrack = document.createElement('span');
+    newTrack.className = 'counter-value-track';
+    newTrack.textContent = nextVal;
+
+    // Reserva largura estável durante o roll se o número mudar de dígitos (ex.: 9 -> 10)
+    const maxChars = Math.max(oldTrack.textContent.length, nextVal.length);
+    ref.valueSlot.style.minWidth = `${maxChars}ch`;
+
+    ref.valueSlot.replaceChildren(oldTrack, newTrack);
+    ref.trackEl = newTrack;
+
+    const timing = {
+      duration: 240,
+      easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+      fill: 'forwards'
+    };
+
+    const outAnim = oldTrack.animate(
+      [
+        { transform: 'translateY(0%)', opacity: 1 },
+        { transform: 'translateY(-100%)', opacity: 0.15 }
+      ],
+      timing
+    );
+
+    const inAnim = newTrack.animate(
+      [
+        { transform: 'translateY(100%)', opacity: 0.15 },
+        { transform: 'translateY(0%)', opacity: 1 }
+      ],
+      timing
+    );
+
+    ref.anims = [outAnim, inAnim];
+
+    const cleanup = () => {
+      if (oldTrack.parentNode === ref.valueSlot) {
+        oldTrack.remove();
+      }
+      ref.valueSlot.style.minWidth = '';
+    };
+    inAnim.onfinish = cleanup;
+    inAnim.oncancel = cleanup;
+  }
+
+  function syncCells(items, caption = '', { isModeSwitch = false } = {}) {
     if (renderedMode !== mode || cellRefs.length !== items.length) {
-      buildCells(items);
+      if (isModeSwitch && renderedMode !== null) {
+        animateSwap(gridEl, () => buildCells(items), { duration: 240, offsetY: 5 });
+      } else {
+        buildCells(items);
+      }
     } else {
       items.forEach((item, idx) => {
         const ref = cellRefs[idx];
         const nextVal = String(item.value);
-        if (ref.valueEl.textContent !== nextVal) {
-          ref.valueEl.textContent = nextVal;
-        }
+        rollCellValue(ref, nextVal);
         if (ref.unitEl.textContent !== item.label) {
           ref.unitEl.textContent = item.label;
         }
@@ -181,7 +257,7 @@ export function initCounter() {
     }
   }
 
-  function update() {
+  function update({ isModeSwitch = false } = {}) {
     const rawStart = getData().startDate;
     const startDate = new Date(rawStart);
     const now = new Date();
@@ -199,7 +275,8 @@ export function initCounter() {
           { value: diff.minutes, label: diff.minutes === 1 ? 'minuto' : 'minutos' },
           { value: diff.seconds, label: diff.seconds === 1 ? 'segundo' : 'segundos' }
         ],
-        ''
+        '',
+        { isModeSwitch }
       );
       return;
     }
@@ -215,7 +292,8 @@ export function initCounter() {
           { value: totalHours.toLocaleString('pt-PT'), label: 'horas juntos' },
           { value: `${heartbeatsMillions}M`, label: 'batimentos' }
         ],
-        'Estimativa simbólica a 72 batimentos por minuto.'
+        'Estimativa simbólica a 72 batimentos por minuto.',
+        { isModeSwitch }
       );
       return;
     }
@@ -231,7 +309,8 @@ export function initCounter() {
         { value: next.hours, label: next.hours === 1 ? 'hora' : 'horas' },
         { value: next.minutes, label: next.minutes === 1 ? 'minuto' : 'minutos' }
       ],
-      `Contagem até ${formattedTarget}.`
+      `Contagem até ${formattedTarget}.`,
+      { isModeSwitch }
     );
   }
 
@@ -241,12 +320,12 @@ export function initCounter() {
       mode = btn.dataset.mode;
       setUrlParam('contador', mode, 'elapsed');
       syncActiveTabUI();
-      update();
+      update({ isModeSwitch: true });
     });
   });
 
   syncActiveTabUI();
   update();
-  window.setInterval(update, 1000);
-  return { refresh: update };
+  window.setInterval(() => update(), 1000);
+  return { refresh: () => update() };
 }

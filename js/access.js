@@ -1,4 +1,5 @@
 import { getData } from './store.js';
+import { prefersReducedMotion, syncSurfaceInert } from './utils.js';
 
 export function initAccessGate({ onNormalAccess, onEditAccess }) {
   const gateEl = document.getElementById('access-gate');
@@ -36,8 +37,12 @@ export function initAccessGate({ onNormalAccess, onEditAccess }) {
     unlocked = true;
     gateEl.classList.add('is-unlocked');
 
+    const stepDelay = prefersReducedMotion() ? 40 : 320;
+    const hideDelay = prefersReducedMotion() ? 40 : 320;
+
     window.setTimeout(() => {
       gateEl.classList.add('is-hidden');
+      syncSurfaceInert();
       if (mode === 'edit') {
         if (typeof onEditAccess === 'function') onEditAccess();
       } else {
@@ -45,8 +50,9 @@ export function initAccessGate({ onNormalAccess, onEditAccess }) {
       }
       window.setTimeout(() => {
         gateEl.hidden = true;
-      }, 420);
-    }, 420);
+        syncSurfaceInert();
+      }, hideDelay);
+    }, stepDelay);
   }
 
   function validateCode() {
@@ -73,7 +79,7 @@ export function initAccessGate({ onNormalAccess, onEditAccess }) {
       entered = '';
       renderDots();
       locked = false;
-    }, 420);
+    }, prefersReducedMotion() ? 180 : 360);
   }
 
   function pushDigit(digit, btn = null) {
@@ -84,7 +90,7 @@ export function initAccessGate({ onNormalAccess, onEditAccess }) {
     renderDots();
 
     if (entered.length === 4) {
-      window.setTimeout(validateCode, 140);
+      window.setTimeout(validateCode, prefersReducedMotion() ? 40 : 120);
     }
   }
 
@@ -130,4 +136,5 @@ export function initAccessGate({ onNormalAccess, onEditAccess }) {
 
   renderMeta();
   renderDots();
+  syncSurfaceInert();
 }
