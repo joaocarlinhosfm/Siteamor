@@ -126,12 +126,6 @@ export function initPlaces({ onOpenChapter }) {
 
     displayNodes = resolveDisplayPinCoords(places);
 
-    const routePoints = displayNodes.map((n) => `${n.rawX},${n.rawY}`).join(' ');
-    const routeLine =
-      places.length > 1
-        ? `<polyline class="pt-map-route" points="${routePoints}" />`
-        : '';
-
     const leadersMarkup = displayNodes
       .filter((n) => Math.hypot(n.dx - n.rawX, n.dy - n.rawY) > 1.8)
       .map(
@@ -162,7 +156,7 @@ export function initPlaces({ onOpenChapter }) {
       })
       .join('');
 
-    svg.innerHTML = renderPortugalBaseMarkup() + routeLine + leadersMarkup + pinsMarkup;
+    svg.innerHTML = renderPortugalBaseMarkup() + leadersMarkup + pinsMarkup;
 
     pillsEl.innerHTML = places
       .map((place) => {

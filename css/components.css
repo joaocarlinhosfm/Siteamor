@@ -751,15 +751,6 @@
   stroke-linejoin: round;
 }
 
-.pt-map-route {
-  fill: none;
-  stroke: rgba(229, 180, 116, 0.4);
-  stroke-width: 1.3;
-  stroke-dasharray: 4 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .pt-pin-leader {
   stroke: rgba(229, 180, 116, 0.34);
   stroke-width: 1;

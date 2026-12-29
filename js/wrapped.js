@@ -277,11 +277,6 @@ function renderMiniMapSvg(places) {
     x: Number(p.x) || 100,
     y: Number(p.y) || 100
   }));
-  const routePoints = pts.map((p) => `${p.x},${p.y}`).join(' ');
-  const routeMarkup =
-    pts.length > 1
-      ? `<polyline class="pt-map-route" points="${routePoints}" />`
-      : '';
   const pinsMarkup = pts
     .map(
       (p) => `
@@ -294,9 +289,8 @@ function renderMiniMapSvg(places) {
     .join('');
 
   return `
-    <svg class="wrapped-minimap-svg" viewBox="0 0 240 460" role="img" aria-label="Rota pelos lugares onde fomos felizes">
+    <svg class="wrapped-minimap-svg" viewBox="0 0 240 460" role="img" aria-label="Lugares onde fomos felizes">
       ${renderPortugalBaseMarkup()}
-      ${routeMarkup}
       ${pinsMarkup}
     </svg>
   `;
